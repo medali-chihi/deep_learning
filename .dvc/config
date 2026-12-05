@@ -1,0 +1,5 @@
+[core]
+    analytics = false
+    remote = onedrive
+['remote "onedrive"']
+    url = C:/Users/lenovo/OneDrive/projet7-dvc-storage

@@ -1,0 +1,20 @@
+# Surcharges appliquées à params.yaml pour la CI (échantillon réduit, ~5 min).
+# Utilisation : python tools/apply_overrides.py configs/params.yaml configs/ci_overrides.yaml
+period:
+  start: "2022-11-01"
+  end: "2025-05-31"
+sites:
+  - {id: beja_02,     lat: 36.62, lon: 9.35}
+  - {id: jendouba_01, lat: 36.50, lon: 8.78}
+sites_selection:
+  regions:
+    beja:     {lat: [36.40, 36.95], lon: [8.97, 9.60], n_sites: 1}
+    jendouba: {lat: [36.35, 36.75], lon: [8.55, 8.97], n_sites: 1}
+sentinel2:
+  max_scenes_per_site: 8
+split:
+  train: ["2022-2023"]
+  val: ["2023-2024"]
+  test: ["2024-2025"]
+validation:
+  min_patches_per_site: 4

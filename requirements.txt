@@ -1,0 +1,8 @@
+# Versions figées (Python 3.9) — reproductibilité
+numpy==2.0.2
+pandas==2.3.3
+requests==2.32.5
+PyYAML==6.0.3
+rasterio==1.4.3
+# PyTorch CPU (fusion, T3-T4) : pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+torch==2.8.0

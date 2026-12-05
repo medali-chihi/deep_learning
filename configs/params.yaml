@@ -1,0 +1,135 @@
+# Paramètres du projet 7 — Surveillance agricole (stress hydrique)
+# Aucun chemin ni seuil codé en dur dans le code : tout est ici.
+
+paths:
+  raw_meteo: data/raw/meteo
+  raw_sentinel2: data/raw/sentinel2
+  interim: data/interim
+  processed: data/processed
+  ingestion_log: data/raw/ingestion_log.csv
+  sites_csv: data/raw/sites.csv          # liste finale des sites (écrite par src/ingestion/sites.py)
+  raw_worldcover: data/raw/worldcover    # grille de fraction cropland (traçabilité)
+  interim_sentinel2: data/interim/sentinel2   # réflectances + NDVI/NDMI + masque
+  interim_meteo: data/interim/meteo.csv       # météo nettoyée, tous sites
+  processed_samples: data/processed/samples   # 1 .npz par échantillon (image + météo + label)
+  processed_index: data/processed/index.csv
+  splits_dir: data/processed/splits
+  reports_dir: data/processed/reports
+
+period:
+  start: "2019-11-01"
+  end: "2025-05-31"
+
+# Sites INITIAUX (graines). Ils sont vérifiés / remplacés / complétés par src/ingestion/sites.py
+# avec ESA WorldCover ; les autres étapes lisent la liste finale dans paths.sites_csv.
+sites:
+  - {id: beja_01,     lat: 36.73, lon: 9.18}
+  - {id: beja_02,     lat: 36.62, lon: 9.35}
+  - {id: beja_03,     lat: 36.82, lon: 9.05}
+  - {id: jendouba_01, lat: 36.50, lon: 8.78}
+  - {id: jendouba_02, lat: 36.45, lon: 8.95}
+
+meteo:
+  api_url: https://power.larc.nasa.gov/api/temporal/daily/point
+  community: AG
+  parameters:
+    - T2M            # température moyenne à 2 m (°C)
+    - T2M_MAX        # température max (°C)
+    - T2M_MIN        # température min (°C)
+    - PRECTOTCORR    # précipitations (mm/jour)
+    - RH2M           # humidité relative (%)
+    - ALLSKY_SFC_SW_DWN  # rayonnement solaire (MJ/m²/jour)
+    - WS2M           # vent à 2 m (m/s)
+    - GWETTOP        # humidité du sol, surface (0-1)
+    - GWETROOT       # humidité du sol, zone racinaire (0-1)
+  fill_value: -999
+  timeout_s: 60
+  retries: 3
+
+seed: 42   # graine globale (sélection des scènes, splits, entraînement)
+
+sentinel2:
+  stac_url: https://earth-search.aws.element84.com/v1
+  collection: sentinel-2-l2a
+  # 10 bandes conservées (noms des assets Earth Search). Les bandes 20 m
+  # (rededge*, nir08, swir*) sont rééchantillonnées sur la grille 10 m.
+  bands: [blue, green, red, rededge1, rededge2, rededge3, nir, nir08, swir16, swir22]
+  scl_asset: scl
+  patch_size_px: 64
+  resampling: nearest          # nearest = valeurs brutes préservées (pas d'interpolation)
+  season_months: [11, 12, 1, 2, 3, 4, 5]
+  max_scene_cloud_pct: 60      # pré-filtre STAC sur eo:cloud_cover (scène entière)
+  max_patch_cloud_frac: 0.30   # rejet si > 30 % de pixels nuageux dans le patch
+  max_patch_nodata_frac: 0.05  # rejet si patch hors fauchée / bord de tuile
+  # 11 (neige) inclus : en plaine (Béja/Jendouba) ce sont des nuages mal classés par Sen2Cor
+  scl_cloud_classes: [3, 8, 9, 10, 11]   # ombre, nuage moyen, nuage dense, cirrus, neige
+  scl_nodata_classes: [0, 1]         # no-data, saturé
+  max_scenes_per_site: 60
+  # Conversion DN -> réflectance appliquée en preprocessing : refl = DN * scale + offset.
+  # Vérifié empiriquement (eau du barrage Sidi Salem, SWIR ~ DN 50-200 pour TOUTES les baselines) :
+  # les COG Earth Search ne contiennent PAS le BOA_ADD_OFFSET (-1000) dans les pixels, bien que
+  # les métadonnées STAC (raster:bands) annoncent offset = -0.1 pour baseline >= 04.00.
+  # => on n'utilise pas l'offset STAC (il est seulement archivé dans le .npz).
+  reflectance:
+    scale: 0.0001
+    offset: 0.0
+  page_limit: 200
+  timeout_s: 120
+  retries: 3
+  n_threads: 6                 # lectures COG parallèles (une par bande)
+  gdal_env:
+    AWS_NO_SIGN_REQUEST: "YES"
+    GDAL_DISABLE_READDIR_ON_OPEN: EMPTY_DIR
+    CPL_VSIL_CURL_ALLOWED_EXTENSIONS: .tif
+    GDAL_HTTP_MAX_RETRY: "3"
+    GDAL_HTTP_RETRY_DELAY: "2"
+
+sites_selection:
+  worldcover_url: https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_{tile}_Map.tif
+  worldcover_version: v200 (2021)
+  cropland_class: 40
+  min_cropland_frac: 0.75      # part minimale de cropland dans le carré du patch (640 m)
+  require_center_cropland: true
+  min_spacing_km: 2.0
+  max_replace_km: 5.0          # rayon de recherche d'un remplaçant pour un site initial invalide
+  # Gouvernorats approchés par des rectangles (pas de shapefile administratif) : [min, max]
+  regions:
+    beja:     {lat: [36.40, 36.95], lon: [8.97, 9.60], n_sites: 6}
+    jendouba: {lat: [36.35, 36.75], lon: [8.55, 8.97], n_sites: 6}
+
+preprocessing:
+  clip_reflectance: [0.0, 1.0]
+  meteo_max_interp_days: 3       # trous météo comblés par interpolation linéaire jusqu'à 3 jours
+
+alignment:
+  window_days: 30                # fenêtre météo/sol STRICTEMENT avant la date de l'image : [t-30, t-1]
+  # Anti-fuite : le label vient de NDMI = f(nir08, swir16) -> ces bandes sont retirées de l'entrée image.
+  image_bands_exclude: [nir08, swir16]
+  image_extra_channels: [ndvi]   # ndmi volontairement exclu (dérivé direct du label)
+  label:
+    rain_var: PRECTOTCORR
+    rain_threshold_mm: 20        # pluie cumulée sur la fenêtre
+    ndmi_threshold_mode: percentile   # percentile (calculé sur le TRAIN) | fixed
+    ndmi_percentile: 30
+    ndmi_threshold_fixed: 0.1
+
+split:
+  season_start_month: 11         # saison agricole = nov (année N) -> mai (N+1), notée "N-N+1"
+  train: ["2019-2020", "2020-2021", "2021-2022", "2022-2023"]
+  val: ["2023-2024"]
+  test: ["2024-2025"]
+
+validation:
+  max_missing_rate: 0.01          # part max de NaN par variable météo (brut)
+  max_s2_reject_rate: 0.6         # alerte (non bloquante) si plus de 60 % de patchs rejetés
+  min_patches_per_site: 20        # contrôle critique après la collecte complète
+  meteo_bounds:                   # bornes physiques plausibles (nord-ouest tunisien)
+    T2M: [-15, 50]
+    T2M_MAX: [-10, 55]
+    T2M_MIN: [-20, 45]
+    PRECTOTCORR: [0, 300]
+    RH2M: [0, 100]
+    ALLSKY_SFC_SW_DWN: [0, 40]
+    WS2M: [0, 40]
+    GWETTOP: [0, 1]
+    GWETROOT: [0, 1]

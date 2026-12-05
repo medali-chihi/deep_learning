@@ -1,0 +1,4 @@
+# Outils DataOps / CI (en plus de requirements.txt)
+dvc==3.67.1
+pytest==8.4.2
+ruff==0.17.6

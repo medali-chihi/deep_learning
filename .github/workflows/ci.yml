@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  lint-test-pipeline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.9"
+          cache: pip
+
+      - name: Installation
+        run: |
+          pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install -r requirements.txt
+          pip install -r requirements-dev.txt
+
+      - name: Lint (ruff)
+        run: ruff check src tests tools
+
+      - name: Tests unitaires et tests de données (pytest)
+        run: pytest -q
+
+      - name: Pipeline complet sur échantillon réduit (dvc repro)
+        run: |
+          python tools/apply_overrides.py configs/params.yaml configs/ci_overrides.yaml
+          dvc repro
+
+      - name: Passe avant du modèle de fusion sur un batch réel
+        run: python -m src.fusion.smoke --config configs/params.yaml
+
+      - name: Rapport de statistiques
+        if: always()
+        run: cat data/processed/reports/stats.md || true
+
+      - name: Artefacts (rapports)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rapports-pipeline
+          path: data/processed/reports/

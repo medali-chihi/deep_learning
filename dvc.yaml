@@ -1,0 +1,125 @@
+# Pipeline DataOps du projet 7 — une seule commande : dvc repro
+# Chaque étape déclare ses entrées (deps), ses paramètres (params.yaml) et ses sorties (outs) :
+# DVC ne relance que les étapes dont une entrée, un paramètre ou le code a changé.
+vars:
+  - CFG: configs/params.yaml
+
+stages:
+  # ---------------------------------------------------------------- ingestion
+  sites:
+    cmd: python -m src.ingestion.sites --config ${CFG}
+    deps: [src/ingestion/sites.py, src/common.py]
+    params:
+      - configs/params.yaml:
+          - sites
+          - sites_selection
+          - sentinel2.patch_size_px
+          - seed
+    outs:
+      - data/raw/sites.csv
+      - data/raw/worldcover
+
+  ingest_meteo:
+    cmd: python -m src.ingestion.meteo --config ${CFG}
+    deps: [src/ingestion/meteo.py, src/common.py, data/raw/sites.csv]
+    params:
+      - configs/params.yaml:
+          - meteo
+          - period
+          - alignment.window_days
+    outs:
+      - data/raw/meteo
+
+  ingest_sentinel2:
+    cmd: python -m src.ingestion.sentinel2 --config ${CFG}
+    deps: [src/ingestion/sentinel2.py, src/common.py, data/raw/sites.csv]
+    params:
+      - configs/params.yaml:
+          - sentinel2
+          - period
+          - seed
+    outs:
+      - data/raw/sentinel2:
+          persist: true    # garde les patchs déjà téléchargés (cache) lors d'une ré-exécution
+
+  # ---------------------------------------------------------------- validation (données brutes)
+  validate_raw:
+    cmd: python -m src.validation.checks --config ${CFG} --stage raw
+    deps: [src/validation/checks.py, data/raw/sites.csv, data/raw/meteo, data/raw/sentinel2]
+    params:
+      - configs/params.yaml:
+          - validation
+    metrics:
+      - data/processed/reports/validation_raw.json:
+          cache: false
+
+  # ---------------------------------------------------------------- prétraitement
+  preprocess_meteo:
+    cmd: python -m src.preprocessing.meteo --config ${CFG}
+    deps: [src/preprocessing/meteo.py, data/raw/meteo, data/raw/sites.csv,
+           data/processed/reports/validation_raw.json]
+    params:
+      - configs/params.yaml:
+          - preprocessing.meteo_max_interp_days
+    outs:
+      - data/interim/meteo.csv
+
+  preprocess_sentinel2:
+    cmd: python -m src.preprocessing.sentinel2 --config ${CFG}
+    deps: [src/preprocessing/sentinel2.py, data/raw/sentinel2,
+           data/processed/reports/validation_raw.json]
+    params:
+      - configs/params.yaml:
+          - preprocessing.clip_reflectance
+          - sentinel2.reflectance
+          - sentinel2.scl_cloud_classes
+          - sentinel2.scl_nodata_classes
+    outs:
+      - data/interim/sentinel2
+
+  # ---------------------------------------------------------------- alignement + label
+  build_samples:
+    cmd: python -m src.alignment.build_samples --config ${CFG}
+    deps: [src/alignment/build_samples.py, data/interim/meteo.csv, data/interim/sentinel2]
+    params:
+      - configs/params.yaml:
+          - alignment
+          - split.train
+    outs:
+      - data/processed/samples
+      - data/processed/index.csv
+      - data/processed/label_params.json
+
+  # ---------------------------------------------------------------- découpage
+  split:
+    cmd: python -m src.splitting.split --config ${CFG}
+    deps: [src/splitting/split.py, data/processed/index.csv, data/processed/samples]
+    params:
+      - configs/params.yaml:
+          - split
+    outs:
+      - data/processed/splits
+
+  # ---------------------------------------------------------------- validation (données préparées)
+  validate_processed:
+    cmd: python -m src.validation.checks --config ${CFG} --stage processed
+    deps: [src/validation/checks.py, data/processed/index.csv, data/processed/samples,
+           data/processed/splits]
+    metrics:
+      - data/processed/reports/validation_processed.json:
+          cache: false
+
+  # ---------------------------------------------------------------- rapport
+  report:
+    cmd: python -m src.reporting.stats --config ${CFG}
+    deps: [src/reporting/stats.py, data/processed/splits, data/processed/index.csv,
+           data/processed/reports/validation_processed.json]
+    outs:
+      - data/processed/reports/stats.md:
+          cache: false
+    metrics:
+      - data/processed/reports/stats.json:
+          cache: false
+
+  # ---------------------------------------------------------------- réservé aux tâches suivantes
+  # fusion_features / train / evaluate : branchés ici en T4 (suivi d'expériences MLflow)
