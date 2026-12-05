@@ -6,12 +6,12 @@ on:
 
 jobs:
   lint-test-pipeline:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04   # Python 3.9 (comme en local) absent de ubuntu-latest (26.04)
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.9"
           cache: pip
