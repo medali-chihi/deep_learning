@@ -20,7 +20,40 @@ pip install -r requirements.txt
 
 Python 3.9+. Toutes les commandes se lancent **depuis la racine du projet**.
 
-## Pipeline de données
+Outils DataOps (DVC, tests, lint) : `pip install -r requirements-dev.txt`.
+PyTorch CPU : `pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu`.
+
+## Pipeline en une commande
+
+```bash
+dvc repro          # reconstruit tout depuis les sources ; ne relance que les étapes impactées
+dvc dag            # affiche le graphe des 10 étapes
+pytest -q          # tests unitaires + tests de qualité des données
+```
+
+Le pipeline est déclaré dans [dvc.yaml](dvc.yaml). Il s'arrête si un contrôle qualité critique échoue
+(étapes `validate_raw` et `validate_processed`).
+
+## Récupérer les données (sans tout retélécharger)
+
+Les données sont versionnées avec DVC ; le stockage distant est un dossier OneDrive partagé
+(`projet7-dvc-storage`). Une fois ce dossier partagé et synchronisé sur votre machine :
+
+```bash
+git clone https://github.com/medali-chihi/deep_learning.git && cd deep_learning
+dvc remote modify --local onedrive url "C:/chemin/vers/OneDrive/projet7-dvc-storage"
+dvc pull           # récupère exactement la version des données du commit courant
+```
+
+Sans accès au dossier, `dvc repro` retélécharge tout depuis les sources publiques (~3 h).
+
+## Intégration continue
+
+[.github/workflows/ci.yml](.github/workflows/ci.yml) : à chaque push, installation, lint (ruff), tests (pytest),
+`dvc repro` sur un échantillon réduit ([configs/ci_overrides.yaml](configs/ci_overrides.yaml) : 2 sites,
+3 saisons, 8 images par site) et passe avant du modèle de fusion sur un batch réel.
+
+## Étapes du pipeline (détail)
 
 Tous les chemins, seuils et paramètres sont dans [configs/params.yaml](configs/params.yaml).
 
