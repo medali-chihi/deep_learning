@@ -79,7 +79,7 @@ Sans accès au dossier, `dvc repro` retélécharge tout depuis les sources publi
 
 [.github/workflows/ci.yml](.github/workflows/ci.yml) : à chaque push, installation, lint (ruff), tests (pytest),
 `dvc repro` sur un échantillon réduit ([configs/ci_overrides.yaml](configs/ci_overrides.yaml) : 2 sites,
-3 saisons, 8 images par site) et passe avant du modèle de fusion sur un batch réel.
+3 saisons, 8 images par site), y compris un entraînement court (1 époque, 1 graine) et l'évaluation.
 
 ## Étapes du pipeline (détail)
 
@@ -107,8 +107,9 @@ la position du site), donc relancer une étape ne re-télécharge rien.
 - **Réflectance = DN × 1e-4, sans offset.** Les métadonnées STAC annoncent un offset de -0.1 (baseline ≥ 04.00),
   mais un test sur des pixels d'eau montre que les COG Earth Search ne contiennent pas cet offset
   (détails dans `configs/params.yaml` et `src/ingestion/sentinel2.py`).
-- **Label** : stress = 1 si NDMI moyen du patch (pixels clairs) < seuil **et** pluie sur 30 j < 20 mm.
-  Seuil NDMI = 30ᵉ percentile calculé **sur les saisons de train uniquement**.
+- **Label** : stress = 1 si NDMI moyen du patch (pixels clairs) < seuil **du mois** **et** pluie sur 30 j < 50 mm.
+  Seuil NDMI = 40ᵉ percentile de chaque mois, calculé **sur les saisons de train uniquement**
+  (720 échantillons, 19,4 % de stress ; détails dans [data/DATA_CARD.md](data/DATA_CARD.md)).
 - **Anti-fuite** : `nir08` et `swir16` (qui définissent le NDMI) sont **retirées de l'entrée image** ;
   la fenêtre météo est **[t-30, t-1]** ; découpage **par saison agricole**
   (train 2019-2023, val 2023-24, test 2024-25) ; normalisation estimée sur le train seulement.
