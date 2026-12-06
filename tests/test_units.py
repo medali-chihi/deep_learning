@@ -65,11 +65,18 @@ def test_meteo_window_is_strictly_before_image_date():
     assert w.index.min() == pd.Timestamp("2021-01-16")
 
 
-def test_ndmi_threshold_uses_train_seasons_only():
-    df = pd.DataFrame({"season": ["2019-2020"] * 4 + ["2024-2025"] * 4,
-                       "ndmi_mean": [0.0, 0.1, 0.2, 0.3, -5, -5, -5, -5]})
-    thr = ndmi_threshold(CFG, df)
-    assert thr == pytest.approx(np.percentile([0.0, 0.1, 0.2, 0.3], CFG["alignment"]["label"]["ndmi_percentile"]))
+def test_ndmi_threshold_monthly_and_train_only():
+    # janvier : NDMI train 0.0..0.3 ; mars : 0.4..0.7 ; la saison de test (valeurs -5) ne doit rien changer
+    df = pd.DataFrame({
+        "season": ["2019-2020"] * 8 + ["2024-2025"] * 2,
+        "date": ["2020-01-05", "2020-01-10", "2020-01-15", "2020-01-20",
+                 "2020-03-05", "2020-03-10", "2020-03-15", "2020-03-20", "2025-01-10", "2025-03-10"],
+        "ndmi_mean": [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, -5, -5]})
+    thr, desc = ndmi_threshold(CFG, df)
+    p = CFG["alignment"]["label"]["ndmi_percentile"]
+    assert desc[1] == pytest.approx(np.percentile([0.0, 0.1, 0.2, 0.3], p), abs=1e-4)
+    assert desc[3] == pytest.approx(np.percentile([0.4, 0.5, 0.6, 0.7], p), abs=1e-4)
+    assert thr.iloc[8] == pytest.approx(desc[1], abs=1e-4)      # test de janvier -> seuil de janvier
 
 
 def test_assign_split_by_season():

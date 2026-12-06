@@ -4,7 +4,10 @@ Pour chaque patch prétraité (site s, date t) :
   - fenêtre météo/sol des `window_days` jours STRICTEMENT avant t : [t - window_days, t - 1] ;
   - échantillon rejeté (et compté) si la fenêtre est incomplète ou contient des NaN ;
   - label : stress = 1 si NDMI moyen du patch < seuil_NDMI ET pluie cumulée sur la fenêtre < seuil_pluie.
-    Seuil NDMI : percentile calculé sur les seules saisons de TRAIN (mode 'percentile') ou valeur fixe.
+    Seuil NDMI, toujours estimé sur les seules saisons de TRAIN :
+      'monthly_percentile' (défaut) : percentile du MOIS de l'image -> anomalie par rapport à la normale
+          du mois (le NDMI suit d'abord la phénologie : bas en nov-déc, haut en mars-avril) ;
+      'percentile' : percentile global ; 'fixed' : valeur fixe.
   - entrée image : bandes de réflectance SANS celles qui servent au label (anti-fuite) + canaux dérivés.
 
 Entrées  : data/interim/sentinel2/ (index.csv + .npz), data/interim/meteo.csv
@@ -33,14 +36,30 @@ def meteo_window(met_site: pd.DataFrame, date: pd.Timestamp, days: int) -> pd.Da
     return met_site.loc[start:end]
 
 
-def ndmi_threshold(cfg: dict, df: pd.DataFrame) -> float:
+def ndmi_threshold(cfg: dict, df: pd.DataFrame):
+    """Seuil NDMI par échantillon (Series alignée sur df) + description JSON des seuils utilisés."""
     lab = cfg["alignment"]["label"]
-    if lab["ndmi_threshold_mode"] == "fixed":
-        return float(lab["ndmi_threshold_fixed"])
+    mode = lab["ndmi_threshold_mode"]
+    if mode == "fixed":
+        v = float(lab["ndmi_threshold_fixed"])
+        return pd.Series(v, index=df.index), v
     train = df[df["season"].isin(cfg["split"]["train"])]
     if train.empty:
         raise ValueError("Aucun échantillon dans les saisons de train : impossible de calculer le percentile NDMI")
-    return float(np.percentile(train["ndmi_mean"], lab["ndmi_percentile"]))
+    q = lab["ndmi_percentile"] / 100
+    if mode == "percentile":
+        v = float(train["ndmi_mean"].quantile(q))
+        return pd.Series(v, index=df.index), v
+    if mode == "monthly_percentile":
+        month = pd.to_datetime(df["date"]).dt.month
+        by_month = train["ndmi_mean"].groupby(pd.to_datetime(train["date"]).dt.month).quantile(q)
+        missing = sorted(set(month) - set(by_month.index))
+        if missing:                                    # ex. petit échantillon de CI : repli sur le percentile global
+            log.warning("Mois sans échantillon de train %s : seuil NDMI global du train utilisé", missing)
+            for m in missing:
+                by_month.loc[m] = train["ndmi_mean"].quantile(q)
+        return month.map(by_month), {int(m): round(float(v), 4) for m, v in by_month.sort_index().items()}
+    raise ValueError(f"ndmi_threshold_mode inconnu : {mode}")
 
 
 def main(config_path: str) -> None:
@@ -87,10 +106,12 @@ def main(config_path: str) -> None:
     log.info("Appariement : %d échantillons, rejets = %s", len(df), rejected)
 
     # 2) label (seuil NDMI estimé sur le train seulement)
-    thr = ndmi_threshold(cfg, df)
+    thr, thr_desc = ndmi_threshold(cfg, df)
+    df["ndmi_threshold"] = thr.round(4)
     df["label"] = ((df["ndmi_mean"] < thr) & (df["rain_window_mm"] < lab["rain_threshold_mm"])).astype(int)
-    log.info("Seuil NDMI = %.4f (%s), seuil pluie = %s mm -> %.1f %% de stress",
-             thr, lab["ndmi_threshold_mode"], lab["rain_threshold_mm"], 100 * df["label"].mean())
+    log.info("Seuil NDMI (%s, p%s) = %s ; seuil pluie = %s mm -> %.1f %% de stress",
+             lab["ndmi_threshold_mode"], lab.get("ndmi_percentile"), thr_desc, lab["rain_threshold_mm"],
+             100 * df["label"].mean())
 
     # 3) tenseurs d'entrée (bandes du label exclues)
     excluded = set(al["image_bands_exclude"])
@@ -112,7 +133,7 @@ def main(config_path: str) -> None:
     idx_path = Path(cfg["paths"]["processed_index"])
     df.to_csv(idx_path, index=False)
     label_params = {
-        "ndmi_threshold": thr, "ndmi_threshold_mode": lab["ndmi_threshold_mode"],
+        "ndmi_threshold": thr_desc, "ndmi_threshold_mode": lab["ndmi_threshold_mode"],
         "ndmi_percentile": lab.get("ndmi_percentile"), "ndmi_computed_on_seasons": cfg["split"]["train"],
         "rain_var": lab["rain_var"], "rain_threshold_mm": lab["rain_threshold_mm"], "window_days": days,
         "image_channels": channels, "image_bands_excluded": sorted(excluded), "meteo_features": params,

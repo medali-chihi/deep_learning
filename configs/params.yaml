@@ -108,9 +108,11 @@ alignment:
   image_extra_channels: [ndvi]   # ndmi volontairement exclu (dérivé direct du label)
   label:
     rain_var: PRECTOTCORR
-    rain_threshold_mm: 20        # pluie cumulée sur la fenêtre
-    ndmi_threshold_mode: percentile   # percentile (calculé sur le TRAIN) | fixed
-    ndmi_percentile: 30
+    # Recalibré sur la distribution observée (T2, 720 échantillons) : avec NDMI < p30 global ET pluie < 20 mm,
+    # 4,9 % de stress et 0 cas en test ; le NDMI suit la phénologie (bas en nov-déc) -> seuil par mois.
+    rain_threshold_mm: 50        # pluie cumulée sur la fenêtre (médiane observée : 40-94 mm selon le mois)
+    ndmi_threshold_mode: monthly_percentile   # monthly_percentile | percentile | fixed (estimés sur le TRAIN)
+    ndmi_percentile: 40
     ndmi_threshold_fixed: 0.1
 
 split:

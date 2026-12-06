@@ -1,0 +1,459 @@
+schema: '2.0'
+stages:
+  sites:
+    cmd: python -m src.ingestion.sites --config configs/params.yaml
+    deps:
+    - path: src/common.py
+      hash: md5
+      md5: 65953e32b60cc67a73b5ffdc8f2940ad
+      size: 1983
+    - path: src/ingestion/sites.py
+      hash: md5
+      md5: 0d0106caa1dd50e0584a6c9a2e4d5ab3
+      size: 11620
+    params:
+      configs/params.yaml:
+        seed: 42
+        sentinel2.patch_size_px: 64
+        sites:
+        - id: beja_01
+          lat: 36.73
+          lon: 9.18
+        - id: beja_02
+          lat: 36.62
+          lon: 9.35
+        - id: beja_03
+          lat: 36.82
+          lon: 9.05
+        - id: jendouba_01
+          lat: 36.5
+          lon: 8.78
+        - id: jendouba_02
+          lat: 36.45
+          lon: 8.95
+        sites_selection:
+          worldcover_url: 
+            https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_{tile}_Map.tif
+          worldcover_version: v200 (2021)
+          cropland_class: 40
+          min_cropland_frac: 0.75
+          require_center_cropland: true
+          min_spacing_km: 2.0
+          max_replace_km: 5.0
+          regions:
+            beja:
+              lat:
+              - 36.4
+              - 36.95
+              lon:
+              - 8.97
+              - 9.6
+              n_sites: 6
+            jendouba:
+              lat:
+              - 36.35
+              - 36.75
+              lon:
+              - 8.55
+              - 8.97
+              n_sites: 6
+    outs:
+    - path: data/raw/sites.csv
+      hash: md5
+      md5: ae214a0f312e86757fe1eedc60915ff5
+      size: 785
+    - path: data/raw/worldcover
+      hash: md5
+      md5: bfa93974f810455bb0bf76d449718000.dir
+      size: 40162
+      nfiles: 1
+  ingest_meteo:
+    cmd: python -m src.ingestion.meteo --config configs/params.yaml
+    deps:
+    - path: data/raw/sites.csv
+      hash: md5
+      md5: ae214a0f312e86757fe1eedc60915ff5
+      size: 785
+    - path: src/common.py
+      hash: md5
+      md5: 65953e32b60cc67a73b5ffdc8f2940ad
+      size: 1983
+    - path: src/ingestion/meteo.py
+      hash: md5
+      md5: e7ba5ceb055ac84880819f05be044d0f
+      size: 3919
+    params:
+      configs/params.yaml:
+        alignment.window_days: 30
+        meteo:
+          api_url: https://power.larc.nasa.gov/api/temporal/daily/point
+          community: AG
+          parameters:
+          - T2M
+          - T2M_MAX
+          - T2M_MIN
+          - PRECTOTCORR
+          - RH2M
+          - ALLSKY_SFC_SW_DWN
+          - WS2M
+          - GWETTOP
+          - GWETROOT
+          fill_value: -999
+          timeout_s: 60
+          retries: 3
+        period:
+          start: '2019-11-01'
+          end: '2025-05-31'
+    outs:
+    - path: data/raw/meteo
+      hash: md5
+      md5: 4e536db283c6bc80427bba040882871f.dir
+      size: 6256178
+      nfiles: 24
+  ingest_sentinel2:
+    cmd: python -m src.ingestion.sentinel2 --config configs/params.yaml
+    deps:
+    - path: data/raw/sites.csv
+      hash: md5
+      md5: ae214a0f312e86757fe1eedc60915ff5
+      size: 785
+    - path: src/common.py
+      hash: md5
+      md5: 65953e32b60cc67a73b5ffdc8f2940ad
+      size: 1983
+    - path: src/ingestion/sentinel2.py
+      hash: md5
+      md5: 9c5abb437d71eec565ff3d213a88760f
+      size: 12804
+    params:
+      configs/params.yaml:
+        period:
+          start: '2019-11-01'
+          end: '2025-05-31'
+        seed: 42
+        sentinel2:
+          stac_url: https://earth-search.aws.element84.com/v1
+          collection: sentinel-2-l2a
+          bands:
+          - blue
+          - green
+          - red
+          - rededge1
+          - rededge2
+          - rededge3
+          - nir
+          - nir08
+          - swir16
+          - swir22
+          scl_asset: scl
+          patch_size_px: 64
+          resampling: nearest
+          season_months:
+          - 11
+          - 12
+          - 1
+          - 2
+          - 3
+          - 4
+          - 5
+          max_scene_cloud_pct: 60
+          max_patch_cloud_frac: 0.3
+          max_patch_nodata_frac: 0.05
+          scl_cloud_classes:
+          - 3
+          - 8
+          - 9
+          - 10
+          - 11
+          scl_nodata_classes:
+          - 0
+          - 1
+          max_scenes_per_site: 60
+          reflectance:
+            scale: 0.0001
+            offset: 0.0
+          page_limit: 200
+          timeout_s: 120
+          retries: 3
+          n_threads: 6
+          gdal_env:
+            AWS_NO_SIGN_REQUEST: YES
+            GDAL_DISABLE_READDIR_ON_OPEN: EMPTY_DIR
+            CPL_VSIL_CURL_ALLOWED_EXTENSIONS: .tif
+            GDAL_HTTP_MAX_RETRY: '3'
+            GDAL_HTTP_RETRY_DELAY: '2'
+    outs:
+    - path: data/raw/sentinel2
+      hash: md5
+      md5: c8c3fa860824f6dd4bc932f8bcbfcc1b.dir
+      size: 45236010
+      nfiles: 1053
+  validate_raw:
+    cmd: python -m src.validation.checks --config configs/params.yaml --stage 
+      raw
+    deps:
+    - path: data/raw/meteo
+      hash: md5
+      md5: 4e536db283c6bc80427bba040882871f.dir
+      size: 6256178
+      nfiles: 24
+    - path: data/raw/sentinel2
+      hash: md5
+      md5: c8c3fa860824f6dd4bc932f8bcbfcc1b.dir
+      size: 45236010
+      nfiles: 1053
+    - path: data/raw/sites.csv
+      hash: md5
+      md5: ae214a0f312e86757fe1eedc60915ff5
+      size: 785
+    - path: src/validation/checks.py
+      hash: md5
+      md5: 1bcf7b6b5d3a0b0f8e5bfb3e714d3615
+      size: 8285
+    params:
+      configs/params.yaml:
+        validation:
+          max_missing_rate: 0.01
+          max_s2_reject_rate: 0.6
+          min_patches_per_site: 20
+          meteo_bounds:
+            T2M:
+            - -15
+            - 50
+            T2M_MAX:
+            - -10
+            - 55
+            T2M_MIN:
+            - -20
+            - 45
+            PRECTOTCORR:
+            - 0
+            - 300
+            RH2M:
+            - 0
+            - 100
+            ALLSKY_SFC_SW_DWN:
+            - 0
+            - 40
+            WS2M:
+            - 0
+            - 40
+            GWETTOP:
+            - 0
+            - 1
+            GWETROOT:
+            - 0
+            - 1
+    outs:
+    - path: data/processed/reports/validation_raw.json
+      hash: md5
+      md5: b100738afad4b1a42251b993c103bd4f
+      size: 6490
+  preprocess_meteo:
+    cmd: python -m src.preprocessing.meteo --config configs/params.yaml
+    deps:
+    - path: data/processed/reports/validation_raw.json
+      hash: md5
+      md5: b100738afad4b1a42251b993c103bd4f
+      size: 6490
+    - path: data/raw/meteo
+      hash: md5
+      md5: 4e536db283c6bc80427bba040882871f.dir
+      size: 6256178
+      nfiles: 24
+    - path: data/raw/sites.csv
+      hash: md5
+      md5: ae214a0f312e86757fe1eedc60915ff5
+      size: 785
+    - path: src/preprocessing/meteo.py
+      hash: md5
+      md5: 9bdd22dd429ba598a3b0772baffe5ce4
+      size: 2192
+    params:
+      configs/params.yaml:
+        preprocessing.meteo_max_interp_days: 3
+    outs:
+    - path: data/interim/meteo.csv
+      hash: md5
+      md5: 062b3a239e6762b1daa9ebaddc2fd98e
+      size: 1742254
+  preprocess_sentinel2:
+    cmd: python -m src.preprocessing.sentinel2 --config configs/params.yaml
+    deps:
+    - path: data/processed/reports/validation_raw.json
+      hash: md5
+      md5: b100738afad4b1a42251b993c103bd4f
+      size: 6490
+    - path: data/raw/sentinel2
+      hash: md5
+      md5: c8c3fa860824f6dd4bc932f8bcbfcc1b.dir
+      size: 45236010
+      nfiles: 1053
+    - path: src/preprocessing/sentinel2.py
+      hash: md5
+      md5: ed00a4ec8fcae42666a90c7234206290
+      size: 3722
+    params:
+      configs/params.yaml:
+        preprocessing.clip_reflectance:
+        - 0.0
+        - 1.0
+        sentinel2.reflectance:
+          scale: 0.0001
+          offset: 0.0
+        sentinel2.scl_cloud_classes:
+        - 3
+        - 8
+        - 9
+        - 10
+        - 11
+        sentinel2.scl_nodata_classes:
+        - 0
+        - 1
+    outs:
+    - path: data/interim/sentinel2
+      hash: md5
+      md5: 0f7a831b46703c343f4bd1ff7dd27b13.dir
+      size: 52179345
+      nfiles: 721
+  build_samples:
+    cmd: python -m src.alignment.build_samples --config configs/params.yaml
+    deps:
+    - path: data/interim/meteo.csv
+      hash: md5
+      md5: 062b3a239e6762b1daa9ebaddc2fd98e
+      size: 1742254
+    - path: data/interim/sentinel2
+      hash: md5
+      md5: 0f7a831b46703c343f4bd1ff7dd27b13.dir
+      size: 52179345
+      nfiles: 721
+    - path: src/alignment/build_samples.py
+      hash: md5
+      md5: 1b0f47f0fbd205e6edba3f6bb97d1b7f
+      size: 7828
+    params:
+      configs/params.yaml:
+        alignment:
+          window_days: 30
+          image_bands_exclude:
+          - nir08
+          - swir16
+          image_extra_channels:
+          - ndvi
+          label:
+            rain_var: PRECTOTCORR
+            rain_threshold_mm: 50
+            ndmi_threshold_mode: monthly_percentile
+            ndmi_percentile: 40
+            ndmi_threshold_fixed: 0.1
+        split.train:
+        - 2019-2020
+        - 2020-2021
+        - 2021-2022
+        - 2022-2023
+    outs:
+    - path: data/processed/index.csv
+      hash: md5
+      md5: dc92d5b1b24fe9ceb903ff148f89a0a7
+      size: 143386
+    - path: data/processed/label_params.json
+      hash: md5
+      md5: fe8af82e49eea06c644eff4e2c41067a
+      size: 974
+    - path: data/processed/samples
+      hash: md5
+      md5: 0681bf0518628cac7597a43f00afc34c.dir
+      size: 45346642
+      nfiles: 720
+  split:
+    cmd: python -m src.splitting.split --config configs/params.yaml
+    deps:
+    - path: data/processed/index.csv
+      hash: md5
+      md5: dc92d5b1b24fe9ceb903ff148f89a0a7
+      size: 143386
+    - path: data/processed/samples
+      hash: md5
+      md5: 0681bf0518628cac7597a43f00afc34c.dir
+      size: 45346642
+      nfiles: 720
+    - path: src/splitting/split.py
+      hash: md5
+      md5: 7957122a4c1f5766599c39e33f975424
+      size: 4388
+    params:
+      configs/params.yaml:
+        split:
+          season_start_month: 11
+          train:
+          - 2019-2020
+          - 2020-2021
+          - 2021-2022
+          - 2022-2023
+          val:
+          - 2023-2024
+          test:
+          - 2024-2025
+    outs:
+    - path: data/processed/splits
+      hash: md5
+      md5: 187e3572d4e65c2c2c24f70a29d84521.dir
+      size: 147407
+      nfiles: 4
+  validate_processed:
+    cmd: python -m src.validation.checks --config configs/params.yaml --stage 
+      processed
+    deps:
+    - path: data/processed/index.csv
+      hash: md5
+      md5: dc92d5b1b24fe9ceb903ff148f89a0a7
+      size: 143386
+    - path: data/processed/samples
+      hash: md5
+      md5: 0681bf0518628cac7597a43f00afc34c.dir
+      size: 45346642
+      nfiles: 720
+    - path: data/processed/splits
+      hash: md5
+      md5: 187e3572d4e65c2c2c24f70a29d84521.dir
+      size: 147407
+      nfiles: 4
+    - path: src/validation/checks.py
+      hash: md5
+      md5: 1bcf7b6b5d3a0b0f8e5bfb3e714d3615
+      size: 8285
+    outs:
+    - path: data/processed/reports/validation_processed.json
+      hash: md5
+      md5: 683961c6401339ea6432804342fcf03e
+      size: 2361
+  report:
+    cmd: python -m src.reporting.stats --config configs/params.yaml
+    deps:
+    - path: data/processed/index.csv
+      hash: md5
+      md5: dc92d5b1b24fe9ceb903ff148f89a0a7
+      size: 143386
+    - path: data/processed/reports/validation_processed.json
+      hash: md5
+      md5: 683961c6401339ea6432804342fcf03e
+      size: 2361
+    - path: data/processed/splits
+      hash: md5
+      md5: 187e3572d4e65c2c2c24f70a29d84521.dir
+      size: 147407
+      nfiles: 4
+    - path: src/reporting/stats.py
+      hash: md5
+      md5: cf24176de293ea8ade0fa988318d0916
+      size: 5391
+    outs:
+    - path: data/processed/reports/stats.json
+      hash: md5
+      md5: d4865016779e14da4a251f4a4516f7f0
+      size: 1322
+    - path: data/processed/reports/stats.md
+      hash: md5
+      md5: cec54fed50332f5e1a49da7a534c9121
+      size: 1990

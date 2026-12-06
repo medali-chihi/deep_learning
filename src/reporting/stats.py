@@ -60,7 +60,7 @@ def main(config_path: str) -> None:
                           "valeurs_manquantes": int(met.drop(columns=["date", "site_id"]).isna().sum().sum())},
         "sentinel2_interim": {"patchs": int(len(interim)), "valid_frac_moy": round(float(interim["valid_frac"].mean()), 3)},
         "processed": {"echantillons": int(len(proc)), "rejets_alignement": label_params["alignment_rejects"],
-                      "seuil_ndmi": round(label_params["ndmi_threshold"], 4),
+                      "seuil_ndmi": label_params["ndmi_threshold"],
                       "seuil_pluie_mm": label_params["rain_threshold_mm"],
                       "%_stress_global": round(100 * proc["label"].mean(), 1)},
         "splits": per_split.to_dict("records"),
@@ -83,7 +83,7 @@ def main(config_path: str) -> None:
 | Rejets à l'alignement | {label_params['alignment_rejects']} |
 
 ## Label
-Stress = 1 si NDMI moyen < **{label_params['ndmi_threshold']:.4f}** ({label_params['ndmi_threshold_mode']}, p{label_params['ndmi_percentile']} calculé sur {', '.join(label_params['ndmi_computed_on_seasons'])})
+Stress = 1 si NDMI moyen < seuil **{label_params['ndmi_threshold']}** ({label_params['ndmi_threshold_mode']}, p{label_params['ndmi_percentile']} calculé sur {', '.join(label_params['ndmi_computed_on_seasons'])})
 ET pluie cumulée ({label_params['rain_var']}) sur {label_params['window_days']} j < **{label_params['rain_threshold_mm']} mm**.
 Taux de stress global : **{stats['processed']['%_stress_global']} %**.
 
