@@ -4,11 +4,11 @@
 
 | Modèle | Modalités | AUC-PR (principale) | F1 stress | Rappel stress | ROC-AUC | Nb paramètres | Temps / époque |
 |---|---|---|---|---|---|---|---|
-| image_only (unimodal-image) | image | 0.365 ± 0.030 | 0.456 ± 0.021 | 0.542 ± 0.036 | 0.870 ± 0.013 | 105 921 | 3.7 s |
-| meteo_only (unimodal-meteo) | meteo | 0.736 ± 0.036 | 0.480 ± 0.223 | 0.333 ± 0.180 | 0.890 ± 0.012 | 20 737 | 1.0 s |
-| late (fusion-simple-tardive) | image + meteo | 0.533 ± 0.123 | 0.205 ± 0.355 | 0.250 ± 0.433 | 0.892 ± 0.010 | 126 658 | 1.8 s |
-| concat (fusion-simple-concat) | image + meteo | 0.632 ± 0.087 | 0.039 ± 0.068 | 0.021 ± 0.036 | 0.931 ± 0.017 | 132 931 | 4.3 s |
-| gmu (fusion-retenue) | image + meteo | 0.663 ± 0.148 | 0.334 ± 0.290 | 0.250 ± 0.217 | 0.932 ± 0.024 | 141 123 | 5.3 s |
+| image_only (unimodal-image) | image | 0.365 ± 0.030 | 0.456 ± 0.021 | 0.542 ± 0.036 | 0.870 ± 0.013 | 105 921 | 4.0 s |
+| meteo_only (unimodal-meteo) | meteo | 0.736 ± 0.036 | 0.480 ± 0.223 | 0.333 ± 0.180 | 0.890 ± 0.012 | 20 737 | 0.8 s |
+| late (fusion-simple-tardive) | image + meteo | 0.533 ± 0.123 | 0.205 ± 0.355 | 0.250 ± 0.433 | 0.892 ± 0.010 | 126 658 | 1.7 s |
+| concat (fusion-simple-concat) | image + meteo | 0.632 ± 0.087 | 0.039 ± 0.068 | 0.021 ± 0.036 | 0.931 ± 0.017 | 132 931 | 3.5 s |
+| gmu (fusion-retenue) | image + meteo | 0.663 ± 0.148 | 0.334 ± 0.290 | 0.250 ± 0.217 | 0.932 ± 0.024 | 141 123 | 4.8 s |
 
 ## Modalité masquée au test (AUC-PR)
 

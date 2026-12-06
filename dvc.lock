@@ -567,12 +567,12 @@ stages:
     outs:
     - path: models/image_only_s42.pt
       hash: md5
-      md5: 7aa726a73afcd2ef94626e3f82970ca4
+      md5: 7a87fb8254cfb28336f3d9b9c6fa9b8e
       size: 436017
     - path: reports/runs/image_only_s42.json
       hash: md5
-      md5: 5e1bcc9274e148ebad39657d52afc430
-      size: 9257
+      md5: d6cabcfc416ae7d905a1934cc1eaa64e
+      size: 9261
   train@image_only-43:
     cmd: python -m src.train --config configs/params.yaml --variant image_only 
       --seed 43
@@ -683,12 +683,12 @@ stages:
     outs:
     - path: models/image_only_s43.pt
       hash: md5
-      md5: 346b1b9507fa4b157c108870e8aeaa23
+      md5: 87dcc3b6838134f2cb36aced28b1126e
       size: 436017
     - path: reports/runs/image_only_s43.json
       hash: md5
-      md5: 8235746f86ecada1b5ede1d50194b39c
-      size: 4588
+      md5: 35624dcc177de780414a6526c0567e33
+      size: 4581
   train@image_only-44:
     cmd: python -m src.train --config configs/params.yaml --variant image_only 
       --seed 44
@@ -799,12 +799,12 @@ stages:
     outs:
     - path: models/image_only_s44.pt
       hash: md5
-      md5: 4c60a4843540a827b6947c0c92f7ff63
+      md5: 3eabfc3d60444c2505447d84ebeba231
       size: 436017
     - path: reports/runs/image_only_s44.json
       hash: md5
-      md5: 4c4fe59e1ef547a6c814c1ed5e94a3ab
-      size: 9567
+      md5: def10ad012724dd75208f067f1a4a73c
+      size: 9552
   train@meteo_only-42:
     cmd: python -m src.train --config configs/params.yaml --variant meteo_only 
       --seed 42
@@ -915,12 +915,12 @@ stages:
     outs:
     - path: models/meteo_only_s42.pt
       hash: md5
-      md5: 344949c05a0edc72476b03eba1d24279
+      md5: be2c66d10535ade09e067ee95eb27300
       size: 88889
     - path: reports/runs/meteo_only_s42.json
       hash: md5
-      md5: b743f67f0ef255bfd8f4d8a567fee4fb
-      size: 3709
+      md5: afd5d7c38e58a990f25cd2284ddc9f9b
+      size: 3719
   train@meteo_only-43:
     cmd: python -m src.train --config configs/params.yaml --variant meteo_only 
       --seed 43
@@ -1031,12 +1031,12 @@ stages:
     outs:
     - path: models/meteo_only_s43.pt
       hash: md5
-      md5: 2e9ac203c427229e6e236c9fdb2b039f
+      md5: 1ec84d642319614c0396b0ec35a9a259
       size: 88889
     - path: reports/runs/meteo_only_s43.json
       hash: md5
-      md5: 0fc29f19c642307b5122d1064c74b695
-      size: 4289
+      md5: 9eb4aaa00cfc74fc8733975bb757342b
+      size: 4288
   train@meteo_only-44:
     cmd: python -m src.train --config configs/params.yaml --variant meteo_only 
       --seed 44
@@ -1147,12 +1147,12 @@ stages:
     outs:
     - path: models/meteo_only_s44.pt
       hash: md5
-      md5: e86200a12f620cf0cc1ed7c3d615856b
+      md5: 8c2cae4b1f887fd1cfa434f4258ad659
       size: 88889
     - path: reports/runs/meteo_only_s44.json
       hash: md5
-      md5: 17137667e1efe57798b7d06db6c5c344
-      size: 4012
+      md5: 1aa85d997e95e92100581142b22be066
+      size: 4013
   train@late-42:
     cmd: python -m src.train --config configs/params.yaml --variant late --seed 
       42
@@ -1263,12 +1263,12 @@ stages:
     outs:
     - path: models/late_s42.pt
       hash: md5
-      md5: 243772ba4abf69a5162d24e7e47f8d9b
+      md5: cd8719527ad6100e965b24d925197d82
       size: 522529
     - path: reports/runs/late_s42.json
       hash: md5
-      md5: dc4a828d7980ba2557d9b202f68a452f
-      size: 5430
+      md5: d69fb94bfdb1b8c199b9232d57bb858b
+      size: 5423
   train@late-43:
     cmd: python -m src.train --config configs/params.yaml --variant late --seed 
       43
@@ -1379,12 +1379,12 @@ stages:
     outs:
     - path: models/late_s43.pt
       hash: md5
-      md5: 55747a46f08d9820e8571710c5654d13
+      md5: 85f2c71a28e629ca215bd1502276e1ec
       size: 522529
     - path: reports/runs/late_s43.json
       hash: md5
-      md5: 19a6810b513938c8cd0ae95765543efc
-      size: 3990
+      md5: 994bb15a7fd397245336b2191972eee7
+      size: 3987
   train@late-44:
     cmd: python -m src.train --config configs/params.yaml --variant late --seed 
       44
@@ -1495,12 +1495,12 @@ stages:
     outs:
     - path: models/late_s44.pt
       hash: md5
-      md5: e9778aa6cc70a85ff7ec31104565fa64
+      md5: 918dfbccf92b4a5988f6f3becdb95e8d
       size: 522529
     - path: reports/runs/late_s44.json
       hash: md5
-      md5: cb3e6de7054065f44ec3f409778ce252
-      size: 5424
+      md5: c4cf744d068e446ce2fd35338657dcbf
+      size: 5439
   train@concat-42:
     cmd: python -m src.train --config configs/params.yaml --variant concat 
       --seed 42
@@ -1611,12 +1611,12 @@ stages:
     outs:
     - path: models/concat_s42.pt
       hash: md5
-      md5: 9e68c3fc4daa1aad8b59b1ee16fc27f3
+      md5: 1300dcdaae1fa3fd679440725f66c98d
       size: 548149
     - path: reports/runs/concat_s42.json
       hash: md5
-      md5: 81c053b966d15cf92e7f136b0bca26b5
-      size: 7779
+      md5: dd3a8a3c243119f56e101ff08b9fba9b
+      size: 7775
   train@concat-43:
     cmd: python -m src.train --config configs/params.yaml --variant concat 
       --seed 43
@@ -1727,12 +1727,12 @@ stages:
     outs:
     - path: models/concat_s43.pt
       hash: md5
-      md5: 6ab266f161d8375f3e120f04587916e6
+      md5: 10a23c770e243729f597463ce5807d06
       size: 548149
     - path: reports/runs/concat_s43.json
       hash: md5
-      md5: d56e1ee34e4c3d97870f5ffcb9e95b42
-      size: 6323
+      md5: 4f7920c9a6c6afc786e6d85e86fd3791
+      size: 6331
   train@concat-44:
     cmd: python -m src.train --config configs/params.yaml --variant concat 
       --seed 44
@@ -1843,12 +1843,12 @@ stages:
     outs:
     - path: models/concat_s44.pt
       hash: md5
-      md5: 8c5f2fdabd02c55110122a99aa4e4ec3
+      md5: c4a717a5b07efba09bfd5a59961c95fc
       size: 548149
     - path: reports/runs/concat_s44.json
       hash: md5
-      md5: fc4ebfa6ec61787bd918d7ce78a6ce9c
-      size: 11566
+      md5: 4e0f624118ae6abee6902473bcef939a
+      size: 11568
   train@gmu-42:
     cmd: python -m src.train --config configs/params.yaml --variant gmu --seed 
       42
@@ -1959,12 +1959,12 @@ stages:
     outs:
     - path: models/gmu_s42.pt
       hash: md5
-      md5: 95adbcfd17d788a0cd86a561338195a0
+      md5: fd513eb89ec80e89347d90df6639e3b8
       size: 580843
     - path: reports/runs/gmu_s42.json
       hash: md5
-      md5: 3b6f2e60734ad8d92a8a7194b0ee6b66
-      size: 8081
+      md5: 6c70ecacefac74dbefea9a2dd47a1601
+      size: 8057
   train@gmu-43:
     cmd: python -m src.train --config configs/params.yaml --variant gmu --seed 
       43
@@ -2075,12 +2075,12 @@ stages:
     outs:
     - path: models/gmu_s43.pt
       hash: md5
-      md5: 8d207513065fce31f69b2b8f96adae29
+      md5: 9083f894caadb3f1774cd3e1372cd231
       size: 580843
     - path: reports/runs/gmu_s43.json
       hash: md5
-      md5: ff6373437315cf73d0c5a1ad90821876
-      size: 11628
+      md5: ad4956d1e7e79b08927efef329f66a35
+      size: 11631
   train@gmu-44:
     cmd: python -m src.train --config configs/params.yaml --variant gmu --seed 
       44
@@ -2191,12 +2191,12 @@ stages:
     outs:
     - path: models/gmu_s44.pt
       hash: md5
-      md5: 842822a6058194adff6df066ddbe4d28
+      md5: a544cb81816b45804e8df3d6f1da2cc1
       size: 580843
     - path: reports/runs/gmu_s44.json
       hash: md5
-      md5: 42175d5f23459f6801e45994809427f3
-      size: 6014
+      md5: 311ed74f03a05931d08877a97cef3602
+      size: 6024
   evaluate:
     cmd: python -m src.evaluate --config configs/params.yaml
     deps:
@@ -2207,13 +2207,13 @@ stages:
       nfiles: 4
     - path: models
       hash: md5
-      md5: 0df6787fad6b1a81d38726a4e01ebe10.dir
+      md5: 1d3f32bf39733f57da6cb3370ec73ebd.dir
       size: 6529530
       nfiles: 16
     - path: reports/runs
       hash: md5
-      md5: 85248f12ddad34d1c1571dcfe066d4a8.dir
-      size: 760895
+      md5: ca1032ff18a9f4b62782544543008a6f.dir
+      size: 760887
       nfiles: 30
     - path: src/evaluate.py
       hash: md5
@@ -2243,17 +2243,17 @@ stages:
     outs:
     - path: reports/metrics.json
       hash: md5
-      md5: c7c4f1551dffba03ab3821e883674e18
-      size: 7846
+      md5: c124d2c0b1bdaeb8a400dd646b5982a1
+      size: 7844
     - path: reports/plots/learning_curves.csv
       hash: md5
-      md5: ea6695b8ecd0eb067b86e158d84d06c4
-      size: 41024
+      md5: 00f54c46cc1bfc76a444aaec7e414fe0
+      size: 41012
     - path: reports/plots/test_scores.csv
       hash: md5
-      md5: c3ea14d3371587830118ace4c1433c22
+      md5: 4aa368c5f9fb493648f933dee177df48
       size: 2598
     - path: reports/results.md
       hash: md5
-      md5: ca982824c1856489d08f1ea27b1b48ea
+      md5: d0a12166e17b8264a1ed67186e6ac710
       size: 1439
