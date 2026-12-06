@@ -1,13 +1,16 @@
-# Données : jamais dans Git (versionnées avec DVC en T3)
+# Données et modèles : jamais dans Git (versionnés avec DVC)
 data/raw/
 data/interim/
 data/processed/
 logs/
+# Suivi d'expériences MLflow (local)
+mlflow.db
+mlruns/
+mlartifacts/
 # Python
 __pycache__/
 *.pyc
-venv/
-.venv/
 .pytest_cache/
 .ruff_cache/
-mlruns/
+venv/
+.venv/

@@ -18,3 +18,7 @@ split:
   test: ["2024-2025"]
 validation:
   min_patches_per_site: 4
+train:                       # entraînement de fumée : détecter les régressions, pas viser la performance
+  epochs: 1
+  seeds: [42]
+  num_threads: 2

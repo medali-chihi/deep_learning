@@ -3,6 +3,7 @@
 # DVC ne relance que les étapes dont une entrée, un paramètre ou le code a changé.
 vars:
   - CFG: configs/params.yaml
+  - configs/params.yaml          # rend train.variants / train.seeds utilisables dans la matrice
 
 stages:
   # ---------------------------------------------------------------- ingestion
@@ -121,5 +122,43 @@ stages:
       - data/processed/reports/stats.json:
           cache: false
 
-  # ---------------------------------------------------------------- réservé aux tâches suivantes
-  # fusion_features / train / evaluate : branchés ici en T4 (suivi d'expériences MLflow)
+  # ---------------------------------------------------------------- T4 : entraînement (1 run = variante × graine)
+  # Encodeurs entraînés de zéro (non figés) : pas d'étape de cache des représentations.
+  train:
+    matrix:
+      variant: ${train.variants}
+      seed: ${train.seeds}
+    cmd: python -m src.train --config ${CFG} --variant ${item.variant} --seed ${item.seed}
+    deps: [src/train.py, src/data, src/models, data/processed/samples, data/processed/splits]
+    params:
+      - configs/params.yaml:
+          - model
+          - train
+          - augment
+    outs:
+      - models/${item.variant}_s${item.seed}.pt
+    metrics:
+      - reports/runs/${item.variant}_s${item.seed}.json:
+          cache: false
+
+  # ---------------------------------------------------------------- T4 : évaluation unique sur le test
+  evaluate:
+    cmd: python -m src.evaluate --config ${CFG}
+    deps: [src/evaluate.py, src/train.py, src/models, models, reports/runs, data/processed/splits]
+    params:
+      - configs/params.yaml:
+          - train.variants
+          - train.seeds
+    metrics:
+      - reports/metrics.json:
+          cache: false
+    outs:
+      - reports/results.md:
+          cache: false
+    plots:
+      - reports/plots/learning_curves.csv:
+          cache: false
+          x: epoch
+          y: val_auprc
+      - reports/plots/test_scores.csv:
+          cache: false

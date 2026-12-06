@@ -15,6 +15,9 @@ paths:
   processed_index: data/processed/index.csv
   splits_dir: data/processed/splits
   reports_dir: data/processed/reports
+  models_dir: models                          # points de contrôle (T4), suivis par DVC
+  runs_dir: reports/runs                      # résultats de validation par run (T4)
+  results_dir: reports                        # métriques de test, tableau, courbes (T4)
 
 period:
   start: "2019-11-01"
@@ -135,3 +138,42 @@ validation:
     WS2M: [0, 40]
     GWETTOP: [0, 1]
     GWETROOT: [0, 1]
+
+# ======================================================================== T4 : modèles et entraînement
+model:
+  d: 64                        # dimension des représentations par modalité
+  d_h: 64                      # dimension de la représentation fusionnée
+  encoders:
+    image: {name: cnn, width: 32}       # CNN 3 blocs entraîné de zéro (10 canaux multispectraux)
+    meteo: {name: gru, hidden: 64}      # GRU 1 couche sur 30 jours × 9 variables
+  head: {hidden: 32, dropout: 0.3}
+  modality_dropout: {image: 0.2, meteo: 0.1}   # fusions intermédiaires seulement
+  aux_loss_weight: 0.3         # pertes unimodales auxiliaires (concat, gmu)
+  variants:                    # nom -> modalités + module de fusion (même interface)
+    image_only: {modalities: [image], fusion: none, tag: unimodal-image}
+    meteo_only: {modalities: [meteo], fusion: none, tag: unimodal-meteo}
+    late:       {modalities: [image, meteo], fusion: late, tag: fusion-simple-tardive}
+    concat:     {modalities: [image, meteo], fusion: concat, tag: fusion-simple-concat}
+    gmu:        {modalities: [image, meteo], fusion: gmu, tag: fusion-retenue}
+
+train:
+  variants: [image_only, meteo_only, late, concat, gmu]
+  seeds: [42, 43, 44]
+  epochs: 60
+  batch_size: 32
+  lr: 0.001
+  weight_decay: 0.0001
+  grad_clip: 1.0
+  early_stopping_patience: 10  # époques sans gain d'AUC-PR de validation
+  lr_scheduler: {factor: 0.5, patience: 4}   # ReduceLROnPlateau sur l'AUC-PR de validation
+  num_threads: 4
+  preload: true                # 720 échantillons (~85 Mo) gardés en mémoire
+
+augment:                       # entraînement uniquement ; préservent le label (voir src/data/augment.py)
+  image: {hflip: true, vflip: true, rot90: true}
+  meteo: {noise_std: 0.05, exclude: [PRECTOTCORR]}   # la pluie définit le label : jamais bruitée
+
+mlflow:
+  tracking_uri: sqlite:///mlflow.db
+  experiment: projet7-stress-hydrique
+  author: binome-projet7

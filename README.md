@@ -34,6 +34,34 @@ pytest -q          # tests unitaires + tests de qualité des données
 Le pipeline est déclaré dans [dvc.yaml](dvc.yaml). Il s'arrête si un contrôle qualité critique échoue
 (étapes `validate_raw` et `validate_processed`).
 
+## Entraînement et évaluation des modèles (T4)
+
+`dvc repro` entraîne aussi les 5 variantes × 3 graines (étapes `train@<variante>-<graine>`) puis évalue
+chaque modèle **une seule fois** sur le test (étape `evaluate`). Tout est piloté par `configs/params.yaml`
+(sections `model`, `train`, `augment`, `mlflow`).
+
+| Variante | Modalités | Fusion | Tag MLflow |
+|---|---|---|---|
+| `image_only` | image | aucune | unimodal-image |
+| `meteo_only` | météo | aucune | unimodal-meteo |
+| `late` | image + météo | tardive (moyenne des probabilités) | fusion-simple-tardive |
+| `concat` | image + météo | concaténation | fusion-simple-concat |
+| `gmu` | image + météo | GMU (retenue en T3) | fusion-retenue |
+
+```bash
+dvc repro train@gmu-42                     # un seul run
+python -m src.train --variant gmu --seed 42 # idem, hors DVC
+dvc exp run -S train.lr=0.0005             # expérience DVC avec un paramètre modifié
+dvc metrics show                           # métriques de test (reports/metrics.json)
+dvc plots show                             # courbes d'apprentissage (reports/plots/)
+mlflow ui --backend-store-uri sqlite:///mlflow.db   # interface MLflow : http://127.0.0.1:5000
+```
+
+Chaque run MLflow (expérience `projet7-stress-hydrique`) contient : la configuration complète, le commit Git,
+l'empreinte de `dvc.lock` et des splits, les courbes par époque (pertes, AUC-PR de validation, temps, mémoire),
+les métriques de test, la matrice de confusion, le meilleur point de contrôle et les courbes en image.
+Le tableau comparatif est généré dans [reports/results.md](reports/results.md).
+
 ## Récupérer les données (sans tout retélécharger)
 
 Les données sont versionnées avec DVC ; le stockage distant est un dossier OneDrive partagé
@@ -96,7 +124,10 @@ src/preprocessing/         meteo.py, sentinel2.py
 src/alignment/             build_samples.py : fenêtre météo + label + tenseurs
 src/splitting/             split.py : train/val/test par saison + stats de normalisation
 src/reporting/             stats.py : rapport de statistiques
-src/fusion/                (T3/T4) modèles de fusion
+src/data/                  dataset multimodal (masques de présence), collate, augmentations
+src/models/                encoders/ (CNN, GRU), fusion/ (none, late, concat, gmu), heads/, multimodal.py
+src/train.py               entraînement d'une variante × graine, suivi MLflow
+src/evaluate.py            évaluation unique sur le test, tableau comparatif, modalités masquées
 data/raw → data/interim → data/processed   (hors Git)
 ```
 

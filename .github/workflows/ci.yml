@@ -28,13 +28,14 @@ jobs:
       - name: Tests unitaires et tests de données (pytest)
         run: pytest -q
 
-      - name: Pipeline complet sur échantillon réduit (dvc repro)
+      - name: Pipeline complet + entraînement de fumée (1 époque, 1 graine, 5 variantes) + évaluation
         run: |
           python tools/apply_overrides.py configs/params.yaml configs/ci_overrides.yaml
           dvc repro
 
-      - name: Passe avant du modèle de fusion sur un batch réel
-        run: python -m src.fusion.smoke --config configs/params.yaml
+      - name: Résultats de l'entraînement de fumée
+        if: always()
+        run: cat reports/results.md || true
 
       - name: Rapport de statistiques
         if: always()
@@ -45,4 +46,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: rapports-pipeline
-          path: data/processed/reports/
+          path: |
+            data/processed/reports/
+            reports/
