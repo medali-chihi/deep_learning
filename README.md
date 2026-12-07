@@ -68,15 +68,20 @@ Le tableau comparatif est généré dans [reports/results.md](reports/results.md
 streamlit run app/demo.py          # ouvre http://localhost:8501
 ```
 
-[app/demo.py](app/demo.py) lit uniquement les sorties du pipeline (données préparées, modèles, rapports) :
-choix d'un jeu (test par défaut), d'un site et d'une date, puis
+Interface de présentation de tout le projet, en langage simple, en lecture seule des sorties du pipeline
+(données préparées, modèles, rapports, base MLflow, Git, `dvc.yaml`/`dvc.lock`). Code : [app/](app/)
+(`demo.py` = navigation, `core.py` = chargements mis en cache, `views/` = une page par fichier).
 
-- **Échantillon** : image en couleurs naturelles (nuages masqués), NDVI, météo des 30 jours précédents,
-  règle du label appliquée à cet échantillon, prédictions des 5 variantes (moyenne et vote des 3 graines)
-  et porte de la fusion GMU (part image / météo) ;
-- **modalité manquante** : cases « Masquer l'image » / « Masquer la météo » pour voir le comportement des modèles ;
-- **Saison du site** : NDMI, seuil du mois, pluie et probabilités prédites sur toute la saison ;
-- **Résultats globaux** et **carte des sites**.
+| Page | Contenu |
+|---|---|
+| Accueil | le projet en 4 étapes, chiffres clés, message principal |
+| Lexique des termes | NDVI, NDMI, AUC-PR, GMU, DVC, MLflow… expliqués simplement (recherche) |
+| Données collectées (T2) | carte des 12 parcelles, images gardées / écartées, règle du label, découpage, contrôles qualité, fiche de données |
+| Comment ça marche (T3-T4) | schéma du modèle, rôle de chaque bloc, les 5 variantes, astuces d'entraînement |
+| Essayer le modèle | exemples guidés du test, bonne réponse vs réponse des 5 modèles, porte GMU, image + météo reçues, retrait d'une source |
+| Résultats (T4) | AUC-PR au test, validation vs test, source retirée, porte GMU, explication du résultat négatif |
+| Expériences MLflow | tous les runs, traçabilité (commit, données), comparaison de courbes, détail d'un run, bouton vers l'UI MLflow |
+| Reproductibilité | pipeline DVC, garanties, Git/tags/CI, commandes pour tout reproduire |
 
 ## Récupérer les données (sans tout retélécharger)
 

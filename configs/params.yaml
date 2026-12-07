@@ -177,3 +177,4 @@ mlflow:
   tracking_uri: sqlite:///mlflow.db
   experiment: projet7-stress-hydrique
   author: binome-projet7
+  ui_port: 5000                    # interface MLflow complète (lancée depuis la démo ou par mlflow ui)
