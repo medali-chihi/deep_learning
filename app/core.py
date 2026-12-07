@@ -27,9 +27,32 @@ ROOT = Path(__file__).resolve().parents[1]
 CONFIG = os.environ.get("PROJET7_CONFIG", "configs/params.yaml")
 
 # ------------------------------------------------------------------ affichage
-# Palette catégorielle validée (ordre fixe, une couleur par entité) + couleurs d'état réservées.
-SERIES = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]
-STRESS, OK_GREEN, NEUTRAL, LIGHT = "#dc3c3d", "#0aac23", "#8c8c8c", "#d9d9d9"
+# Palette catégorielle validée (ordre fixe, une couleur par entité), déclinée pour le thème clair et le thème
+# sombre (mêmes teintes, pas recalculés pour la surface), + couleurs d'état réservées.
+PALETTES = {
+    "light": {"series": ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"],
+              "surface": "#ffffff", "text": "#191919", "text2": "#666666", "ink": "#333333", "muted": "#d9d9d9"},
+    "dark": {"series": ["#338ced", "#e76624", "#00a888", "#d28e05", "#e24d8b", "#0aac23", "#9887ef", "#eb6263"],
+             "surface": "#0e1117", "text": "#efefef", "text2": "#9c9c9c", "ink": "#d0d0d0", "muted": "#3d4250"},
+}
+STRESS, NEUTRAL = "#dc3c3d", "#8c8c8c"
+
+
+def theme() -> str:
+    """Thème affiché : celui imposé par .streamlit/config.toml (theme.base) ; à défaut, celui du navigateur.
+    (st.context.theme renvoie la préférence du navigateur, pas le thème imposé par la config.)"""
+    base = st.get_option("theme.base")
+    if base in PALETTES:
+        return base
+    try:
+        t = st.context.theme.type
+    except Exception:
+        t = None
+    return t if t in PALETTES else "light"
+
+
+def pal() -> dict:
+    return PALETTES[theme()]
 SPLIT_NAMES = {"train": "Entraînement", "val": "Validation", "test": "Test"}
 SPLIT_SEASONS = {"train": "2019-20 à 2022-23", "val": "2023-24", "test": "2024-25"}
 NAMES = {"image_only": "Image seule", "meteo_only": "Météo seule", "late": "Fusion tardive",
@@ -45,17 +68,22 @@ def how_to_read(text: str) -> None:
 
 def page_header(title: str, intro: str) -> None:
     st.title(title)
-    st.markdown(f"<p style='font-size:1.08rem;color:#555;margin-top:-0.6rem'>{intro}</p>", unsafe_allow_html=True)
+    st.markdown(f"<p style='font-size:1.08rem;opacity:.78;margin-top:-0.6rem'>{intro}</p>", unsafe_allow_html=True)
+
+
+# Fonds translucides : lisibles sur le thème clair comme sur le sombre (le texte garde la couleur du thème).
+TINT = {"blue": "rgba(51,140,237,.15)", "green": "rgba(0,168,136,.15)", "yellow": "rgba(242,166,0,.17)",
+        "pink": "rgba(226,77,139,.15)", "gray": "rgba(140,140,140,.14)"}
 
 
 def flow(columns: list, height: int = 0) -> None:
     """Schéma en colonnes reliées par des flèches. columns = [(titre, couleur de fond, [(nom, description)])]."""
     css = ("<style>.flow{display:flex;align-items:stretch;gap:6px;margin:6px 0 4px}"
            ".flow .col{flex:1;display:flex;flex-direction:column;gap:8px}"
-           ".flow .ttl{font-size:.8rem;font-weight:600;color:#555;text-transform:uppercase;letter-spacing:.03em}"
-           ".flow .box{border:1px solid #c9c9c9;border-radius:10px;padding:10px 12px;flex:1;"
+           ".flow .ttl{font-size:.8rem;font-weight:600;opacity:.7;text-transform:uppercase;letter-spacing:.03em}"
+           ".flow .box{border:1px solid rgba(128,128,128,.35);border-radius:10px;padding:10px 12px;flex:1;"
            "display:flex;flex-direction:column;justify-content:center}"
-           ".flow .box b{font-size:1rem;color:#222}.flow .box span{font-size:.86rem;color:#555;line-height:1.3}"
+           ".flow .box b{font-size:1rem}.flow .box span{font-size:.86rem;opacity:.75;line-height:1.3}"
            ".flow .arr{display:flex;align-items:center;font-size:1.6rem;color:#8c8c8c;padding-top:18px}</style>")
     parts = []
     for i, (title, color, items) in enumerate(columns):
@@ -69,7 +97,7 @@ def flow(columns: list, height: int = 0) -> None:
 
 def variant_scale(cfg: dict) -> alt.Scale:
     vs = [SHORT[v] for v in cfg["train"]["variants"]]
-    return alt.Scale(domain=vs, range=SERIES[: len(vs)])
+    return alt.Scale(domain=vs, range=pal()["series"][: len(vs)])
 
 
 def fr(x: float, nd: int = 2) -> str:

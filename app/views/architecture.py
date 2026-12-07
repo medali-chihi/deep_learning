@@ -3,7 +3,7 @@ import pandas as pd
 import streamlit as st
 import yaml
 
-from app.core import NAMES, flow, page_header, project, results
+from app.core import NAMES, TINT, flow, page_header, project, results
 
 cfg, splits, _ = project()
 res = results()
@@ -37,13 +37,13 @@ digraph G {{
   gmu -> head -> out;
 }}"""
 flow([
-    ("Entrées", "#e3efff", [("🛰️ Image", f"{n_bands} bandes + {extra}, {px} × {px} pixels"),
+    ("Entrées", TINT["blue"], [("🛰️ Image", f"{n_bands} bandes + {extra}, {px} × {px} pixels"),
                             ("🌦️ Météo", f"{W} jours × {n_feat} mesures")]),
-    ("Spécialistes", "#f4f4f4", [("CNN", f"lit l'image → résumé de {M['d']} nombres"),
+    ("Spécialistes", TINT["gray"], [("CNN", f"lit l'image → résumé de {M['d']} nombres"),
                                  ("GRU", f"lit la météo jour après jour → résumé de {M['d']} nombres")]),
-    ("Fusion", "#e8f8f2", [("🔀 GMU", "porte z = part donnée à l'image, 1 − z = part donnée à la météo")]),
-    ("Décision", "#f4f4f4", [("🎯 Tête", "petit réseau qui transforme le mélange en probabilité")]),
-    ("Sortie", "#fde8e8", [("P(stress)", "entre 0 et 1 ; au-dessus du seuil → « stress »")]),
+    ("Fusion", TINT["green"], [("🔀 GMU", "porte z = part donnée à l'image, 1 − z = part donnée à la météo")]),
+    ("Décision", TINT["gray"], [("🎯 Tête", "petit réseau qui transforme le mélange en probabilité")]),
+    ("Sortie", TINT["pink"], [("P(stress)", "entre 0 et 1 ; au-dessus du seuil → « stress »")]),
 ])
 with st.expander("Schéma au format Graphviz"):
     st.graphviz_chart(dot, use_container_width=True)

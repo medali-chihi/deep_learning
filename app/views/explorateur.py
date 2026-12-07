@@ -7,7 +7,6 @@ import streamlit as st
 from app.core import (
     NAMES,
     NEUTRAL,
-    SERIES,
     SHORT,
     SPLIT_NAMES,
     SPLIT_SEASONS,
@@ -18,12 +17,15 @@ from app.core import (
     models,
     ndvi_array,
     page_header,
+    pal,
     project,
     rgb_array,
     split_predictions,
 )
 
 cfg, splits, sites = project()
+P = pal()
+SERIES = P["series"]
 lab = cfg["alignment"]["label"]
 RAIN_MAX = lab["rain_threshold_mm"]
 VARIANTS = cfg["train"]["variants"]
@@ -142,7 +144,7 @@ for col, v in zip(cols, VARIANTS):
         pred = int(row[f"pred_{v}"])
         thr = round(100 * float(pr[v]["thr"].mean()))
         st.markdown(f"**{'🔴 stress' if pred else '🟢 sain'}** · {round(100 * float(row[f'p_{v}']))} %  \n"
-                    f"<span style='color:#777;font-size:0.85rem'>seuil : {thr} %</span>  \n"
+                    f"<span style='opacity:.7;font-size:0.85rem'>seuil : {thr} %</span>  \n"
                     f"{'✅ juste' if pred == y else '❌ erreur'}", unsafe_allow_html=True)
 how_to_read(f"chaque modèle est entraîné {len(cfg['train']['seeds'])} fois ; le pourcentage est sa probabilité "
             "moyenne de stress. Il ne dit « stress » que si elle dépasse son **seuil**, choisi sur la validation : un "
@@ -153,7 +155,7 @@ if "gate" in row and pr.get(MAIN) is not None and not np.isnan(row["gate"]):
     z = float(row["gate"])
     st.markdown("#### Sur quoi la fusion GMU s'est-elle appuyée ?")
     gd = pd.DataFrame({"source": ["🛰️ Image", "🌦️ Météo"], "part": [z, 1 - z], "ordre": [0, 1]})
-    bar = alt.Chart(gd).mark_bar(height=34, stroke="white", strokeWidth=2).encode(
+    bar = alt.Chart(gd).mark_bar(height=34, stroke=P["surface"], strokeWidth=2).encode(
         x=alt.X("part:Q", stack="normalize", axis=None),
         color=alt.Color("source:N", scale=alt.Scale(domain=["🛰️ Image", "🌦️ Météo"], range=SERIES[:2]),
                         legend=alt.Legend(orient="top", title=None)),

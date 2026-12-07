@@ -3,9 +3,11 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
-from app.core import NAMES, SERIES, SHORT, fr, how_to_read, page_header, project, results, variant_scale
+from app.core import NAMES, SHORT, fr, how_to_read, page_header, pal, project, results, variant_scale
 
 cfg, splits, _ = project()
+P = pal()
+SERIES = P["series"]
 res = results()
 mt, sc = res["metrics"], res["scores"]
 if not mt or sc.empty:
@@ -52,15 +54,15 @@ bars = alt.Chart(agg).mark_bar(cornerRadiusEnd=4, size=46, opacity=0.9).encode(
     color=alt.Color("modèle:N", scale=scale, legend=None),
     tooltip=[alt.Tooltip("modèle:N", title="Modèle"), alt.Tooltip("mean:Q", title="Moyenne", format=".3f"),
              alt.Tooltip("std:Q", title="Écart-type", format=".3f")])
-err = alt.Chart(agg).mark_rule(color="#333", strokeWidth=2).encode(x=x, y="low:Q", y2="high:Q")
-pts = alt.Chart(d).mark_circle(size=70, color="#333", opacity=0.8, stroke="white", strokeWidth=1.5).encode(
+err = alt.Chart(agg).mark_rule(color=P["ink"], strokeWidth=2).encode(x=x, y="low:Q", y2="high:Q")
+pts = alt.Chart(d).mark_circle(size=70, color=P["ink"], opacity=0.8, stroke=P["surface"], strokeWidth=1.5).encode(
     x=x, y="test_auprc:Q", tooltip=[alt.Tooltip("modèle:N", title="Modèle"), alt.Tooltip("seed:N", title="Graine"),
                                     alt.Tooltip("test_auprc:Q", title="AUC-PR", format=".3f")])
-lbl = alt.Chart(agg).mark_text(dy=-12, fontWeight="bold", fontSize=13).encode(
+lbl = alt.Chart(agg).mark_text(dy=-12, fontWeight="bold", fontSize=13, color=P["text"]).encode(
     x=x, y="high:Q", text="étiquette:N")
-rnd = alt.Chart(pd.DataFrame({"y": [prev]})).mark_rule(strokeDash=[6, 4], color="#666").encode(y="y:Q")
+rnd = alt.Chart(pd.DataFrame({"y": [prev]})).mark_rule(strokeDash=[6, 4], color=P["text2"]).encode(y="y:Q")
 rnd_t = alt.Chart(pd.DataFrame({"y": [prev], "t": [f"hasard = {fr(prev)}"]})).mark_text(
-    align="left", dy=-7, color="#555", fontSize=11).encode(y="y:Q", text="t:N", x=alt.value(4))
+    align="left", dy=-7, color=P["text2"], fontSize=11).encode(y="y:Q", text="t:N", x=alt.value(4))
 st.altair_chart((bars + err + pts + lbl + rnd + rnd_t).properties(height=340), use_container_width=True)
 how_to_read("plus la barre est haute, mieux le modèle classe les vrais cas de stress en premier. Les points noirs "
             "sont les 3 entraînements (graines) et le trait vertical leur dispersion : un long trait = résultat "
@@ -70,7 +72,7 @@ how_to_read("plus la barre est haute, mieux le modèle classe les vrais cas de s
 st.subheader("2. Validation (2023-24) contre test (2024-25)")
 vt = pd.concat([d.groupby("modèle", sort=False)[col].mean().rename("score").reset_index().assign(jeu=jeu)
                 for col, jeu in (("val_auprc", "Validation"), ("test_auprc", "Test"))])
-ch = alt.Chart(vt).mark_bar(cornerRadiusEnd=4, stroke="white", strokeWidth=2).encode(
+ch = alt.Chart(vt).mark_bar(cornerRadiusEnd=4, stroke=P["surface"], strokeWidth=2).encode(
     x=alt.X("modèle:N", sort=order, title=None, axis=alt.Axis(labelAngle=0)),
     xOffset=alt.XOffset("jeu:N", sort=["Validation", "Test"]),
     y=alt.Y("score:Q", title="AUC-PR", scale=alt.Scale(domain=[0, 1])),
@@ -94,7 +96,7 @@ for v in MULTI:
         if key in V[v]:
             rows.append({"modèle": SHORT[v], "condition": lab, "score": V[v][key]["mean"]})
 cond = ["Complet", "Sans image", "Sans météo"]
-ch = alt.Chart(pd.DataFrame(rows)).mark_bar(cornerRadiusEnd=4, stroke="white", strokeWidth=2).encode(
+ch = alt.Chart(pd.DataFrame(rows)).mark_bar(cornerRadiusEnd=4, stroke=P["surface"], strokeWidth=2).encode(
     x=alt.X("modèle:N", sort=[SHORT[v] for v in MULTI], title=None, axis=alt.Axis(labelAngle=0)),
     xOffset=alt.XOffset("condition:N", sort=cond), y=alt.Y("score:Q", title="AUC-PR au test"),
     color=alt.Color("condition:N", sort=cond, scale=alt.Scale(domain=cond, range=SERIES[:3]),

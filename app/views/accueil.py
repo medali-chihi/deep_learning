@@ -10,7 +10,7 @@ V = metrics.get("variants", {})
 
 st.title("🌾 Repérer le manque d'eau du blé depuis l'espace")
 st.markdown(
-    f"<p style='font-size:1.15rem;color:#444'>Une parcelle de blé manque-t-elle d'eau ? Ce projet répond à cette "
+    f"<p style='font-size:1.15rem;opacity:.85'>Une parcelle de blé manque-t-elle d'eau ? Ce projet répond à cette "
     f"question pour <b>{len(sites)} parcelles</b> du nord-ouest tunisien (Béja et Jendouba), saison après saison, "
     f"en combinant des <b>images satellite</b> et la <b>météo</b>.</p>", unsafe_allow_html=True)
 

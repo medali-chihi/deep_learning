@@ -6,21 +6,22 @@ import pandas as pd
 import streamlit as st
 
 from app.core import (
-    LIGHT,
     NEUTRAL,
     ROOT,
-    SERIES,
     SPLIT_NAMES,
     SPLIT_SEASONS,
     data_reports,
     fr,
     how_to_read,
     page_header,
+    pal,
     project,
     raw_s2_index,
 )
 
 cfg, splits, sites = project()
+P = pal()
+SERIES, LIGHT, SURF = P["series"], P["muted"], P["surface"]
 REGION = {"beja": "Béja", "jendouba": "Jendouba"}
 rep = data_reports()
 s2 = raw_s2_index()
@@ -74,7 +75,7 @@ with t[1]:
         d = s2.assign(statut=s2.status.map({"kept": "Gardée", "rejected_cloud": "Écartée (nuages)"})
                       .fillna("Autre")).groupby(["site_id", "statut"]).size().reset_index(name="images")
         order = d.groupby("site_id")["images"].sum().sort_values(ascending=False).index.tolist()
-        ch = alt.Chart(d).mark_bar(cornerRadiusEnd=4, stroke="white", strokeWidth=2).encode(
+        ch = alt.Chart(d).mark_bar(cornerRadiusEnd=4, stroke=SURF, strokeWidth=2).encode(
             y=alt.Y("site_id:N", sort=order, title=None),
             x=alt.X("images:Q", title="Nombre d'images", stack=True),
             color=alt.Color("statut:N", title=None, scale=alt.Scale(domain=["Gardée", "Écartée (nuages)"],

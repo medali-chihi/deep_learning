@@ -1,7 +1,7 @@
-# Interface (streamlit run app/demo.py) : thème clair fixe, pas de statistiques d'usage envoyées.
+# Interface (streamlit run app/demo.py) : thème sombre par défaut (modifiable dans le menu ⋮ → Settings), pas de statistiques d'usage envoyées.
 [theme]
-base = "light"
-primaryColor = "#257de0"
+base = "dark"
+primaryColor = "#338ced"
 
 [browser]
 gatherUsageStats = false

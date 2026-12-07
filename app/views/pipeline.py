@@ -4,7 +4,7 @@ import re
 import pandas as pd
 import streamlit as st
 
-from app.core import ROOT, dvc_graph, flow, git_info, how_to_read, page_header, project
+from app.core import ROOT, TINT, dvc_graph, flow, git_info, how_to_read, page_header, project
 
 cfg, _, _ = project()
 G = dvc_graph()
@@ -74,7 +74,7 @@ STEPS = [("1 · Collecte", ["sites", "ingest_meteo", "ingest_sentinel2"]),
          ("3 · Préparation", ["preprocess_meteo", "preprocess_sentinel2", "build_samples", "split"]),
          ("4 · Contrôle et rapport", ["validate_processed", "report"]),
          ("5 · Modélisation", ["train", "evaluate"])]
-COLOR = {"1": "#e3efff", "2": "#e8f8f2", "3": "#fff4dc", "4": "#e8f8f2", "5": "#fde8ee"}
+COLOR = {"1": TINT["blue"], "2": TINT["green"], "3": TINT["yellow"], "4": TINT["green"], "5": TINT["pink"]}
 
 
 def label(n):
