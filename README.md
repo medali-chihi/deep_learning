@@ -62,6 +62,22 @@ l'empreinte de `dvc.lock` et des splits, les courbes par époque (pertes, AUC-PR
 les métriques de test, la matrice de confusion, le meilleur point de contrôle et les courbes en image.
 Le tableau comparatif est généré dans [reports/results.md](reports/results.md).
 
+## Démo interactive
+
+```bash
+streamlit run app/demo.py          # ouvre http://localhost:8501
+```
+
+[app/demo.py](app/demo.py) lit uniquement les sorties du pipeline (données préparées, modèles, rapports) :
+choix d'un jeu (test par défaut), d'un site et d'une date, puis
+
+- **Échantillon** : image en couleurs naturelles (nuages masqués), NDVI, météo des 30 jours précédents,
+  règle du label appliquée à cet échantillon, prédictions des 5 variantes (moyenne et vote des 3 graines)
+  et porte de la fusion GMU (part image / météo) ;
+- **modalité manquante** : cases « Masquer l'image » / « Masquer la météo » pour voir le comportement des modèles ;
+- **Saison du site** : NDMI, seuil du mois, pluie et probabilités prédites sur toute la saison ;
+- **Résultats globaux** et **carte des sites**.
+
 ## Récupérer les données (sans tout retélécharger)
 
 Les données sont versionnées avec DVC ; le stockage distant est un dossier OneDrive partagé
@@ -129,6 +145,7 @@ src/data/                  dataset multimodal (masques de présence), collate, a
 src/models/                encoders/ (CNN, GRU), fusion/ (none, late, concat, gmu), heads/, multimodal.py
 src/train.py               entraînement d'une variante × graine, suivi MLflow
 src/evaluate.py            évaluation unique sur le test, tableau comparatif, modalités masquées
+app/demo.py                démo interactive Streamlit (lecture seule des sorties du pipeline)
 data/raw → data/interim → data/processed   (hors Git)
 ```
 

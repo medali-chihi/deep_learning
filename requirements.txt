@@ -11,3 +11,5 @@ scikit-learn==1.6.1
 matplotlib==3.9.4
 psutil==7.2.2
 mlflow==3.1.4
+# Démo interactive (streamlit run app/demo.py)
+streamlit==1.50.0

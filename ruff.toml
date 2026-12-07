@@ -6,3 +6,4 @@ select = ["E", "F", "W", "I"]
 
 [lint.per-file-ignores]
 "src/reporting/stats.py" = ["E501"]   # gabarit Markdown du rapport
+"app/demo.py" = ["E402"]              # imports après l'ajout de la racine au chemin (lancement par streamlit)
