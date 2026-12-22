@@ -26,7 +26,8 @@ nav = st.navigation({
                                 st.Page("views/explorateur.py", title="Essayer le modèle", icon="🔬")],
     "3 · Les résultats (T4)": [st.Page("views/resultats.py", title="Résultats", icon="🏁"),
                                st.Page("views/experiences.py", title="Expériences MLflow", icon="🧪")],
-    "4 · Qualité (DataOps)": [st.Page("views/pipeline.py", title="Reproductibilité", icon="⚙️")],
+    "4 · Évaluation approfondie (T5)": [st.Page("views/t5.py", title="Optimisation, robustesse, XAI", icon="🔬")],
+    "5 · Qualité (DataOps)": [st.Page("views/pipeline.py", title="Reproductibilité", icon="⚙️")],
 }, expanded=True)
 
 with st.sidebar:

@@ -62,6 +62,29 @@ l'empreinte de `dvc.lock` et des splits, les courbes par époque (pertes, AUC-PR
 les métriques de test, la matrice de confusion, le meilleur point de contrôle et les courbes en image.
 Le tableau comparatif est généré dans [reports/results.md](reports/results.md).
 
+## Évaluation approfondie, optimisation et explicabilité (T5)
+
+Étapes `t5_*` de `dvc.yaml`, paramètres `t5` de `configs/params.yaml`, code dans `src/t5/`, résultats dans
+`reports/t5/`. Règle : **tous les choix sont faits sur les données de développement** (train 2019-23,
+validation 2023-24) ; le test 2024-25 sert uniquement à rapporter.
+
+| Partie | Étapes DVC | Contenu | Résultats |
+|---|---|---|---|
+| B · Optimisation | `t5_hpo_unimodal`, `t5_hpo_fusion`, `t5_sensitivity` | Optuna (TPE + élagage par la médiane), **30 essais par variante** (même budget pour les baselines), objectif = AUC-PR de validation ; lr encodeurs / fusion séparés, batch, d_h, dropout, modality dropout, poids des pertes auxiliaires, encodeurs pré-entraînés + dégel, profondeur (concat), porte (GMU) | `reports/t5/hpo/`, MLflow `projet7-t5-hpo` (1 run parent + 1 run imbriqué par essai) |
+| | `t5_train_unimodal`, `t5_train_fusion` | meilleure configuration × **5 graines** | `models/t5/`, `reports/t5/runs/`, MLflow `projet7-t5-final` |
+| A · Protocole | `t5_cv`, `t5_evaluate` | validation croisée **groupée par saison** (5 plis × 3 graines), IC 95 % par bootstrap stratifié, McNemar, Wilcoxon, ECE + température, ROC / PR, analyse d'erreurs | `reports/t5/eval/protocol.md` |
+| C · Ablations | `t5_ablation@<nom>` | 12 configurations, un composant à la fois, 5 graines | `reports/t5/ablation/` |
+| D · Robustesse | `t5_robustness`, `t5_shift` | modalité absente 0-100 %, bruit / flou / occlusion (image), bruit / aberrations / troncature (météo), modalités incohérentes, décalage temporel et géographique | `reports/t5/robustness/robustness.md` |
+| E · Explicabilité | `t5_explain` | Shapley exact des modalités, EMAP, Integrated Gradients, Grad-CAM, occlusion, permutation, courbes suppression / insertion, randomisation en cascade, galerie | `reports/t5/xai/xai.md` |
+| F · Modèle final | `t5_select` | critères déclarés (validation croisée, robustesse, latence p50/p95, taille), quantification int8, registre MLflow (alias `champion`), fiche modèle | `reports/t5/selection/`, `reports/t5/MODEL_CARD.md` |
+
+```bash
+dvc repro t5_select                          # toute la T5 (≈ 2 h sur CPU, 20 cœurs)
+dvc repro t5_hpo_fusion@gmu                  # une seule étude Optuna
+python -m src.t5.experiments ablation --name sans_pertes_aux
+mlflow ui --backend-store-uri sqlite:///mlflow.db   # expériences projet7-t5-* et registre « projet7-stress-hydrique »
+```
+
 ## Démo interactive
 
 ```bash
@@ -81,6 +104,7 @@ Interface de présentation de tout le projet, en langage simple, en lecture seul
 | Essayer le modèle | exemples guidés du test, bonne réponse vs réponse des 5 modèles, porte GMU, image + météo reçues, retrait d'une source |
 | Résultats (T4) | AUC-PR au test, validation vs test, source retirée, porte GMU, explication du résultat négatif |
 | Expériences MLflow | tous les runs, traçabilité (commit, données), comparaison de courbes, détail d'un run, bouton vers l'UI MLflow |
+| Évaluation approfondie (T5) | protocole et tests, études Optuna, ablations, robustesse (test en direct), explications, modèle final et fiche modèle |
 | Reproductibilité | pipeline DVC, garanties, Git/tags/CI, commandes pour tout reproduire |
 
 ## Récupérer les données (sans tout retélécharger)
@@ -150,6 +174,8 @@ src/data/                  dataset multimodal (masques de présence), collate, a
 src/models/                encoders/ (CNN, GRU), fusion/ (none, late, concat, gmu), heads/, multimodal.py
 src/train.py               entraînement d'une variante × graine, suivi MLflow
 src/evaluate.py            évaluation unique sur le test, tableau comparatif, modalités masquées
+src/t5/                    T5 : optimize.py (Optuna), experiments.py (final, cv, ablation, shift, sensibilité),
+                           evaluate.py (protocole), robustness.py, explain.py (XAI), select.py (modèle final)
 app/demo.py                démo interactive Streamlit (lecture seule des sorties du pipeline)
 data/raw → data/interim → data/processed   (hors Git)
 ```

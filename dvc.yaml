@@ -162,3 +162,261 @@ stages:
           y: val_auprc
       - reports/plots/test_scores.csv:
           cache: false
+
+  # ================================================================ T5 : évaluation, optimisation, explicabilité
+  # Ordre : HPO unimodale -> modèles unimodaux finaux (encodeurs réutilisables) -> HPO des fusions -> fusions finales
+  #         -> validation croisée par saison, ablations, décalage géographique, sensibilité
+  #         -> protocole d'évaluation, robustesse, explicabilité -> sélection du modèle final + registre MLflow.
+  t5_hpo_unimodal:
+    matrix:
+      variant: [image_only, meteo_only]
+    cmd: python -m src.t5.optimize --config ${CFG} --variant ${item.variant}
+    deps:
+      - src/t5/common.py
+      - src/train.py
+      - src/data
+      - src/models
+      - data/processed/samples
+      - data/processed/splits
+    params: &t5_params
+      - configs/params.yaml:
+          - model
+          - train
+          - augment
+          - t5.hpo
+    outs: &hpo_outs
+      - reports/t5/hpo/${item.variant}_best.json:
+          cache: false
+      - reports/t5/hpo/${item.variant}_trials.csv:
+          cache: false
+      - reports/t5/hpo/${item.variant}_importance.json:
+          cache: false
+      - reports/t5/hpo/${item.variant}_history.png:
+          cache: false
+      - reports/t5/hpo/${item.variant}_importance.png:
+          cache: false
+      - reports/t5/hpo/${item.variant}_slices.png:
+          cache: false
+
+  t5_train_unimodal:
+    matrix:
+      variant: [image_only, meteo_only]
+      seed: ${t5.seeds}
+    cmd: python -m src.t5.experiments final --config ${CFG} --variant ${item.variant} --seed ${item.seed}
+    deps:
+      - src/t5/experiments.py
+      - src/t5/common.py
+      - src/train.py
+      - src/data
+      - src/models
+      - data/processed/samples
+      - data/processed/splits
+      - reports/t5/hpo/${item.variant}_best.json
+    params: &t5_final_params
+      - configs/params.yaml:
+          - model
+          - train
+          - augment
+          - t5.final
+    outs:
+      - models/t5/${item.variant}_s${item.seed}.pt
+    metrics:
+      - reports/t5/runs/${item.variant}_s${item.seed}.json:
+          cache: false
+
+  t5_hpo_fusion:                 # option « encodeurs pré-entraînés » : modèles unimodaux finaux de la graine HPO (42)
+    matrix:
+      variant: [late, concat, gmu]
+    cmd: python -m src.t5.optimize --config ${CFG} --variant ${item.variant}
+    deps:
+      - src/t5/optimize.py
+      - src/t5/common.py
+      - src/train.py
+      - src/data
+      - src/models
+      - data/processed/samples
+      - data/processed/splits
+      - models/t5/image_only_s42.pt
+      - models/t5/meteo_only_s42.pt
+    params: *t5_params
+    outs: *hpo_outs
+
+  t5_train_fusion:
+    matrix:
+      variant: [late, concat, gmu]
+      seed: ${t5.seeds}
+    cmd: python -m src.t5.experiments final --config ${CFG} --variant ${item.variant} --seed ${item.seed}
+    deps:
+      - src/t5/experiments.py
+      - src/t5/common.py
+      - src/train.py
+      - src/data
+      - src/models
+      - data/processed/samples
+      - data/processed/splits
+      - reports/t5/hpo/${item.variant}_best.json
+      - models/t5/image_only_s${item.seed}.pt
+      - models/t5/meteo_only_s${item.seed}.pt
+    params: *t5_final_params
+    outs:
+      - models/t5/${item.variant}_s${item.seed}.pt
+    metrics:
+      - reports/t5/runs/${item.variant}_s${item.seed}.json:
+          cache: false
+
+  t5_cv:                         # validation croisée groupée par saison : un pli = une saison retenue
+    matrix:
+      fold: ${t5.cv.seasons}
+    cmd: python -m src.t5.experiments cv --config ${CFG} --fold ${item.fold}
+    deps:
+      - src/t5/experiments.py
+      - src/t5/common.py
+      - src/train.py
+      - src/data
+      - src/models
+      - data/processed/samples
+      - data/processed/splits
+      - reports/t5/hpo
+      - reports/t5/runs
+    params:
+      - configs/params.yaml:
+          - model
+          - train
+          - augment
+          - t5.cv
+          - t5.final
+    outs:
+      - reports/t5/cv/${item.fold}.json:
+          cache: false
+
+  t5_ablation:                   # un composant changé à la fois (configuration optimisée de la GMU)
+    foreach: ${t5.ablation.configs}
+    do:
+      cmd: python -m src.t5.experiments ablation --config ${CFG} --name ${key}
+      deps:
+        - src/t5/experiments.py
+        - src/t5/common.py
+        - src/train.py
+        - src/data
+        - src/models
+        - data/processed/samples
+        - data/processed/splits
+        - reports/t5/hpo
+        - models/t5
+      params:
+        - configs/params.yaml:
+            - model
+            - train
+            - augment
+            - t5.ablation
+            - t5.final
+      outs:
+        - reports/t5/ablation/${key}.json:
+            cache: false
+
+  t5_shift:                      # décalage géographique : entraîné sur une région, testé sur l'autre
+    matrix:
+      source: [beja, jendouba]
+    cmd: python -m src.t5.experiments shift --config ${CFG} --source ${item.source}
+    deps:
+      - src/t5/experiments.py
+      - src/t5/common.py
+      - src/train.py
+      - src/data
+      - src/models
+      - data/processed/samples
+      - data/processed/splits
+      - reports/t5/hpo
+    params:
+      - configs/params.yaml:
+          - model
+          - train
+          - augment
+          - t5.shift
+          - t5.final
+    outs:
+      - reports/t5/shift/de_${item.source}.json:
+          cache: false
+
+  t5_sensitivity:                # sensibilité à l'hyperparamètre le plus influent (importance Optuna)
+    cmd: python -m src.t5.experiments sensitivity --config ${CFG}
+    deps:
+      - src/t5/experiments.py
+      - src/t5/common.py
+      - src/train.py
+      - src/data
+      - src/models
+      - data/processed/samples
+      - data/processed/splits
+      - reports/t5/hpo/gmu_best.json
+    params:
+      - configs/params.yaml:
+          - t5.hpo.sensitivity
+          - t5.final
+    outs:
+      - reports/t5/sensitivity/gmu.json:
+          cache: false
+
+  t5_evaluate:                   # partie A : incertitude, tests statistiques, calibration, analyse d'erreurs
+    cmd: python -m src.t5.evaluate --config ${CFG}
+    deps:
+      - src/t5/evaluate.py
+      - src/t5/common.py
+      - models/t5
+      - reports/t5/cv
+      - data/processed/splits
+    params:
+      - configs/params.yaml:
+          - t5.eval
+          - t5.seeds
+    outs:
+      - reports/t5/eval:
+          cache: false
+
+  t5_robustness:                 # partie D
+    cmd: python -m src.t5.robustness --config ${CFG}
+    deps:
+      - src/t5/robustness.py
+      - src/t5/common.py
+      - models/t5
+      - reports/t5/cv
+      - reports/t5/shift
+    params:
+      - configs/params.yaml:
+          - t5.robustness
+          - t5.seeds
+    outs:
+      - reports/t5/robustness:
+          cache: false
+
+  t5_explain:                    # partie E
+    cmd: python -m src.t5.explain --config ${CFG}
+    deps:
+      - src/t5/explain.py
+      - src/t5/common.py
+      - models/t5
+      - data/processed/splits
+    params:
+      - configs/params.yaml:
+          - t5.explain
+          - t5.seeds
+    outs:
+      - reports/t5/xai:
+          cache: false
+
+  t5_select:                     # partie F : critères, latence, compression, registre MLflow, fiche modèle
+    cmd: python -m src.t5.select --config ${CFG}
+    deps:
+      - src/t5/select.py
+      - src/t5/common.py
+      - models/t5
+      - reports/t5/eval
+      - reports/t5/robustness
+    params:
+      - configs/params.yaml:
+          - t5.selection
+    outs:
+      - reports/t5/selection:
+          cache: false
+      - reports/t5/MODEL_CARD.md:
+          cache: false

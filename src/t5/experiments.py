@@ -6,7 +6,7 @@ Sous-commandes :
                toutes les variantes, pour un pli -> reports/t5/cv/<pli>.json
   ablation     une configuration d'ablation (un composant changé) × graines -> reports/t5/ablation/<nom>.json
   shift        décalage géographique : entraînement sur une région, test sur l'autre -> reports/t5/shift/
-  sensitivity  ré-entraînements en faisant varier l'hyperparamètre le plus influent -> reports/t5/hpo/
+  sensitivity  ré-entraînements en faisant varier l'hyperparamètre le plus influent -> reports/t5/sensitivity/
 
 Dans les plis (cv, shift), les fusions qui utilisent des encodeurs pré-entraînés reprennent les modèles
 unimodaux entraînés DANS LE MÊME PLI (aucune donnée du pli évalué n'est vue).
@@ -66,7 +66,7 @@ def final_epochs(cfg: dict, variant: str) -> int:
 def _fold_runs(cfg, variants, seeds, train_split, train_filter, eval_sets: dict, tag: str, exp: str,
                val_split=None, val_filter=None) -> list:
     """Entraîne chaque variante × graine dans un pli, unimodales d'abord (encodeurs réutilisés par les fusions)."""
-    models_dir = Path(cfg["t5"]["models_dir"]) / exp / tag
+    models_dir = Path(cfg["t5"]["models_dir"]).parent / "t5_plis" / exp / tag      # hors de models/t5 (DVC)
     rows = []
     order = [v for v in VARIANTS if v in variants and v in ("image_only", "meteo_only")] + \
             [v for v in VARIANTS if v in variants and v not in ("image_only", "meteo_only")]
@@ -171,10 +171,10 @@ def sensitivity(cfg: dict) -> None:
         c, vv = apply_overrides(tuned_cfg(cfg, v), v, {key: val.item() if hasattr(val, "item") else val})
         for s in S["seeds"]:
             r = fit(c, vv, s, spec=_final_spec(cfg, "hpo", f"sensib_{v}_{key}={val}_s{s}", save_model=False,
-                                               runs_dir=str(out_dir(cfg, "hpo", "sensitivity_runs")),
+                                               runs_dir=str(out_dir(cfg, "sensitivity", "runs")),
                                                log_artifacts=False))
             rows.append({"param": key, "value": val, "seed": s, "val_auprc": r["val_auprc"]})
-    write_json(out_dir(cfg, "hpo") / f"{v}_sensitivity.json", {"param": key, "best": best.get(key), "rows": rows})
+    write_json(out_dir(cfg, "sensitivity") / f"{v}.json", {"param": key, "best": best.get(key), "rows": rows})
 
 
 if __name__ == "__main__":

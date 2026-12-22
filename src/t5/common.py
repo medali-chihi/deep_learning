@@ -99,8 +99,8 @@ def run_model(model, bs: list, transform=None, drop: tuple = ()) -> dict:
         if transform is not None:
             b = transform(b)
         inputs, mask = dict(b["inputs"]), dict(b["mask"])
-        for m in drop:
-            inputs[m], mask[m] = None, torch.zeros_like(mask[m])
+        for m in drop:                                            # masque à 0 : le jeton appris remplace la modalité
+            mask[m] = torch.zeros_like(mask[m])
         out = model(inputs, mask, b.get("lengths"))
         ls.append(out["logit"])
         ps.append(torch.sigmoid(out["logit"]))

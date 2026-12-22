@@ -14,3 +14,11 @@ __pycache__/
 .ruff_cache/
 venv/
 .venv/
+# T5 : détails par run des plis, ablations et essais (les résumés sont versionnés)
+reports/t5/hpo/trials/
+reports/t5/sensitivity/runs/
+reports/t5/cv/runs/
+reports/t5/ablation/runs/
+reports/t5/shift/runs/
+models/t5_plis/
+logs/t5/
