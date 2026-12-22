@@ -584,7 +584,8 @@ MLflow `projet7-stress-hydrique`. Chaque version porte en tags le **commit Git**
 l'empreinte des données (`data/processed/samples` et `splits`). L'API télécharge le modèle **par son alias**
 (`champion`) au démarrage, et vérifie l'alias toutes les 60 secondes : une promotion est prise en compte sans
 redémarrage, ce qu'un test vérifie. État du registre à la fin du projet : v1 (PyTorch, T5), v2 (première version
-ONNX, alias `precedent`), **v4 (ONNX, `champion`)**, v3 et v5 (challengers réentraînés, non promus).
+ONNX), v4 (ONNX, alias `precedent`), **v6 (ONNX, `champion`, enregistrée depuis un commit propre)**, v3, v5 et v7
+(challengers réentraînés, non promus).
 
 **Cohérence entraînement / inférence.** Voir la section 3.3 : même code, écart nul sur les 720 échantillons.
 
@@ -605,12 +606,12 @@ modalités puis sans l'image :
 ```json
 {"prediction": "stress", "confidence": 0.6928, "probability_stress": 0.6928, "threshold": 0.3302,
  "modalities_used": ["image", "meteo"], "missing_modalities": [], "mode": "fusion", "warnings": [],
- "model_version": "projet7-stress-hydrique:4", "request_id": "4b10d9dc…", "latency_ms": 38.66}
+ "model_version": "projet7-stress-hydrique:6", "request_id": "34fe9ec8…", "latency_ms": 14.86}
 
 {"prediction": "stress", "confidence": 0.7264, "probability_stress": 0.7264, "threshold": 0.7154,
  "modalities_used": ["meteo"], "missing_modalities": ["image"], "mode": "meteo_seule",
  "warnings": ["mode dégradé « meteo_seule » : AUC-PR de référence au test 0.79 (contre 0.83 avec les deux modalités)"],
- "model_version": "projet7-stress-hydrique:4", "request_id": "d138b5ee…", "latency_ms": 24.11}
+ "model_version": "projet7-stress-hydrique:6", "request_id": "d4f80a7e…", "latency_ms": 23.88}
 ```
 
 La confiance est la probabilité calibrée de la classe prédite. Le seuil dépend du mode, et la réponse le rend.
@@ -634,12 +635,12 @@ uvicorn, sur notre poste) :
 
 | Clients simultanés | Débit | Latence client p50 / p95 | Latence serveur p50 / p95 | Erreurs |
 |---|---|---|---|---|
-| 1 | 23,6 req/s | 39 / 59 ms | 30 / 33 ms | 0 |
-| 4 | 28,2 req/s | 140 / 152 ms | 29 / 32 ms | 0 |
-| 8 | 28,4 req/s | 281 / 300 ms | 30 / 32 ms | 0 |
+| 1 | 23,5 req/s | 39 / 60 ms | 29 / 32 ms | 0 |
+| 4 | 29,1 req/s | 135 / 146 ms | 29 / 32 ms | 0 |
+| 8 | 29,1 req/s | 273 / 306 ms | 29 / 32 ms | 0 |
 
 Le temps serveur (environ 30 ms) est dominé par le décodage et le prétraitement des fichiers ; l'inférence ONNX
-elle-même prend 2,8 ms (p50, un thread ; p95 3,8 ms), fusion et repli compris. Avec un seul processus, le débit plafonne vers 28 requêtes par seconde, et la latence
+elle-même prend 2,8 ms (p50, un thread ; p95 3,8 ms), fusion et repli compris. Avec un seul processus, le débit plafonne vers 29 requêtes par seconde, et la latence
 client croît avec la file d'attente. C'est largement suffisant pour l'usage visé (quelques centaines de parcelles par
 passage satellite, tous les 5 jours). Le service passerait à l'échelle en ajoutant des processus uvicorn.
 
@@ -649,7 +650,7 @@ l'image, affiche la réponse, les explications (Shapley, variables, canaux, cart
 retour. Un onglet envoie un flux dérivé pour la démonstration du monitoring.
 
 ![](figures/interface.png)
-<p class="caption">Figure 17 — Interface Streamlit : prédiction et explication d'un échantillon en stress (mode fusion, confiance 69 %). La latence de 326 ms est celle de /explain, qui exécute une quarantaine de passes du modèle.</p>
+<p class="caption">Figure 17 — Interface Streamlit : prédiction et explication d'un échantillon en stress (mode fusion, confiance 69 %). La latence de 184 ms est celle de /explain, qui exécute une quarantaine de passes du modèle.</p>
 
 ### 7.3 Conteneurisation et CI/CD (partie C)
 
@@ -789,8 +790,8 @@ vieillit ou une correction atmosphérique modifiée. Les labels de retour arrive
 
 | AUC-PR | validation d'origine | validation assombrie | test d'origine (information) | test assombri (information) |
 |---|---|---|---|---|
-| champion (v4) | **0,906** | **0,899** | 0,828 | 0,835 |
-| challenger (v5) | 0,880 | 0,872 | 0,849 | 0,831 |
+| champion (v6) | **0,906** | **0,899** | 0,828 | 0,835 |
+| challenger (v7) | 0,880 | 0,872 | 0,849 | 0,831 |
 
 Le challenger perd 0,028 sur la référence assombrie : **pas de promotion**. C'est la bonne décision. Le champion
 n'était pas dégradé par la dérive (point 2), et un ajustement fin sur 475 exemples coûte un peu de performance. La

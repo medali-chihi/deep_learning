@@ -1,5 +1,5 @@
 {
-  "modele": "projet7-stress-hydrique:4",
+  "modele": "projet7-stress-hydrique:6",
   "debut_derive": "P04",
   "premiere_alerte": {
     "image": "P05",
@@ -21,7 +21,7 @@
   },
   "n_requetes": 480,
   "latence_ms_p50_p95": [
-    29.41,
-    32.4005
+    29.405,
+    32.8715
   ]
 }

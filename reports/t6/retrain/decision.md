@@ -9,4 +9,4 @@ Critères (déclarés avant l'expérience) : gain ≥ 0.02 d'AUC-PR sur la valid
 
 Gain sur la référence dérivée : -0.028 ; perte sur la référence d'origine : +0.026 -> **pas de promotion**.
 
-Registre : {"name": "projet7-stress-hydrique", "version": "5", "alias": "challenger", "run_id": "e81b07703a784b6caf3fb8cb30583e9f"}
+Registre : {"name": "projet7-stress-hydrique", "version": "7", "alias": "challenger", "run_id": "a99fdc671dd74c3ab29fd5fc12bee688"}

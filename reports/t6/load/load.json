@@ -5,45 +5,45 @@
       "concurrence": 1,
       "requetes": 300,
       "erreurs": 0,
-      "debit_req_s": 23.6,
+      "debit_req_s": 23.5,
       "latence_client_ms": {
-        "p50": 39.2,
-        "p95": 59.0,
-        "max": 65.6
+        "p50": 38.9,
+        "p95": 60.1,
+        "max": 65.7
       },
       "latence_serveur_ms": {
-        "p50": 30.0,
-        "p95": 32.5
+        "p50": 29.3,
+        "p95": 32.2
       }
     },
     {
       "concurrence": 4,
       "requetes": 300,
       "erreurs": 0,
-      "debit_req_s": 28.2,
+      "debit_req_s": 29.1,
       "latence_client_ms": {
-        "p50": 139.5,
-        "p95": 152.4,
-        "max": 232.6
+        "p50": 135.2,
+        "p95": 145.9,
+        "max": 228.6
       },
       "latence_serveur_ms": {
-        "p50": 29.2,
-        "p95": 32.3
+        "p50": 28.5,
+        "p95": 31.9
       }
     },
     {
       "concurrence": 8,
       "requetes": 300,
       "erreurs": 0,
-      "debit_req_s": 28.4,
+      "debit_req_s": 29.1,
       "latence_client_ms": {
-        "p50": 281.4,
-        "p95": 299.8,
-        "max": 349.9
+        "p50": 272.6,
+        "p95": 306.3,
+        "max": 329.4
       },
       "latence_serveur_ms": {
-        "p50": 29.5,
-        "p95": 32.4
+        "p50": 28.7,
+        "p95": 31.9
       }
     }
   ]

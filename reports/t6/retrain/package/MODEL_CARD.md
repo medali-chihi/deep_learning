@@ -55,7 +55,7 @@ Score de robustesse (50 % de modalité absente + corruptions moyennes) : test 0.
 ## Déploiement et surveillance (T6)
 
 - **Format servi** : ONNX (opset 17), exécuté par ONNX Runtime sans PyTorch ; non-régression contre PyTorch : écart max des logits 3.8e-06 (tolérance 1e-04).
-- **Traçabilité** : registre MLflow `projet7-stress-hydrique`, alias `champion` ; commit Git `b1b69231c6`, empreinte de `dvc.lock` `b890a0c35a` (tags de la version dans le registre).
+- **Traçabilité** : registre MLflow `projet7-stress-hydrique`, alias `champion` ; commit Git `071ec6fb65`, empreinte de `dvc.lock` `ef79e8c9bc` (tags de la version dans le registre).
 - **Modalité manquante** : météo absente -> même modèle avec le jeton appris ; image absente ou rejetée (nuages, sans données) -> repli `meteo_only` (graine 42). La réponse indique toujours les modalités utilisées.
 - **Seuil de décision** : remplace le seuil de T5 (0,954, rappel nul au test). Par mode, plus grand seuil gardant un rappel ≥ 0.8 **sur la validation** ; le test ne sert qu'à le vérifier.
 

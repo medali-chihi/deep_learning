@@ -61,7 +61,7 @@ box(101.5, 70.5, 15.5, 7, "robustesse,\nXAI, sélection", "train")
 box(85, 63.5, 32, 5, "suivi MLflow (paramètres, métriques)", "train", fs=7.6)
 
 zone(123, 62, 36, 28, "4. Registre MLflow (T5-T6)", "registre")
-box(125, 79, 32, 7, "projet7-stress-hydrique\nv1 PyTorch (T5) | v2 ONNX (T6)", "registre")
+box(125, 79, 32, 7, "projet7-stress-hydrique\nv1 PyTorch (T5), puis versions ONNX (T6)", "registre")
 box(125, 70.5, 32, 7, "alias : champion / challenger /\nprecedent (retour arrière)", "registre")
 box(125, 63.5, 32, 5, "version <-> commit Git + données DVC", "registre", fs=7.8)
 

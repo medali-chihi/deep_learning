@@ -1,7 +1,7 @@
 # T6 — Scénario de dérive (partie D.3)
 
 - Flux : 12 périodes × 40 requêtes (saison 2024-25), image assombrie à partir de P04 ; étiquettes reçues avec 1 période(s) de retard.
-- Modèle servi : projet7-stress-hydrique:4 (chargé depuis le registre MLflow).
+- Modèle servi : projet7-stress-hydrique:6 (chargé depuis le registre MLflow).
 - Première alerte : {'image': 'P05', 'meteo': 'P05', 'predictions': 'P01', 'manque_image': None, 'performance': None}
 
 | periode   |   facteur_luminosite |   n |   mmd2_image |   p_image |   luminosite_delta |   ks_meteo_max |   psi_predictions |   taux_stress |   rappel |   precision |   auprc | alerte_image   | alerte_meteo   | alerte_predictions   | alerte_performance   |

@@ -10348,12 +10348,12 @@ stages:
     outs:
     - path: models/t6/package
       hash: md5
-      md5: 4a3de68195608db3fc0b591ca18378e7.dir
-      size: 803154
+      md5: 57c5cb2e2cc2fafde709cf73f897e14f.dir
+      size: 803156
       nfiles: 4
     - path: reports/t6/package
       hash: md5
-      md5: eff743d3ccc4a498785c292b2ffbfdc4.dir
+      md5: 52e6a6219a4609cfba74adaba814deb8.dir
       size: 10232
       nfiles: 3
   t6_register:
@@ -10362,8 +10362,8 @@ stages:
     deps:
     - path: models/t6/package
       hash: md5
-      md5: 4a3de68195608db3fc0b591ca18378e7.dir
-      size: 803154
+      md5: 57c5cb2e2cc2fafde709cf73f897e14f.dir
+      size: 803156
       nfiles: 4
     - path: src/serving/registry.py
       hash: md5
@@ -10372,14 +10372,14 @@ stages:
     outs:
     - path: reports/t6/registry.json
       hash: md5
-      md5: 8da439d503bbd488eedec2b1c03b57cf
+      md5: 1a8a54ff892f025d23a9e2a3e226d9cf
       size: 133
   t6_load:
     cmd: python -m src.monitoring.load_test --config configs/params.yaml
     deps:
     - path: reports/t6/registry.json
       hash: md5
-      md5: 8da439d503bbd488eedec2b1c03b57cf
+      md5: 1a8a54ff892f025d23a9e2a3e226d9cf
       size: 133
     - path: src/monitoring/load_test.py
       hash: md5
@@ -10393,15 +10393,15 @@ stages:
     outs:
     - path: reports/t6/load
       hash: md5
-      md5: deb9223fc9bf6ac68dbcb8e209118b6a.dir
-      size: 871052
+      md5: fc0b1a40f4cb200c418fed869b81d058.dir
+      size: 871008
       nfiles: 3
   t6_scenario:
     cmd: python -m src.monitoring.scenario --config configs/params.yaml
     deps:
     - path: reports/t6/registry.json
       hash: md5
-      md5: 8da439d503bbd488eedec2b1c03b57cf
+      md5: 1a8a54ff892f025d23a9e2a3e226d9cf
       size: 133
     - path: src/monitoring/drift.py
       hash: md5
@@ -10445,8 +10445,8 @@ stages:
     outs:
     - path: reports/t6/scenario
       hash: md5
-      md5: 73b813bfa159386696f8d79e3a81787e.dir
-      size: 732880
+      md5: 6475cba4457f7ff33561efe439066043.dir
+      size: 732993
       nfiles: 6
   t6_retrain:
     cmd: python -m src.monitoring.retrain --config configs/params.yaml 
@@ -10464,8 +10464,8 @@ stages:
       nfiles: 26
     - path: reports/t6/scenario/scenario.json
       hash: md5
-      md5: 6f31eedb31e94cb31d22815a11f9a32f
-      size: 664
+      md5: 77de7a2416e841196735201ad21c68e1
+      size: 665
     - path: src/monitoring/retrain.py
       hash: md5
       md5: 3dfa7bb918bb68888d5d6550ca5e35fe
@@ -10493,8 +10493,8 @@ stages:
     outs:
     - path: models/t6/challenger
       hash: md5
-      md5: db486269809579ee4051c743ef9fca5b.dir
-      size: 802925
+      md5: 61554440700abea499f14f6f23261964.dir
+      size: 802927
       nfiles: 4
     - path: models/t6/challenger.pt
       hash: md5
@@ -10502,6 +10502,6 @@ stages:
       size: 562037
     - path: reports/t6/retrain
       hash: md5
-      md5: 3cc2452b40a67b9ff2c06428f6759303.dir
+      md5: 5a65cfad4f30a1b6a89678a3514bfe71.dir
       size: 12361
       nfiles: 5
