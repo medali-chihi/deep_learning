@@ -1,0 +1,80 @@
+{
+  "config": "porte_inversee",
+  "overrides": {
+    "model.fusion_params.gmu.gate": "flip"
+  },
+  "variant": "gmu",
+  "reused_final": false,
+  "rows": [
+    {
+      "config": "porte_inversee",
+      "seed": 42,
+      "split": "val",
+      "auprc": 0.8959499745726885,
+      "n_parameters": 140067
+    },
+    {
+      "config": "porte_inversee",
+      "seed": 42,
+      "split": "test",
+      "auprc": 0.7896686101673525,
+      "n_parameters": 140067
+    },
+    {
+      "config": "porte_inversee",
+      "seed": 43,
+      "split": "val",
+      "auprc": 0.8832311750752232,
+      "n_parameters": 140067
+    },
+    {
+      "config": "porte_inversee",
+      "seed": 43,
+      "split": "test",
+      "auprc": 0.8612838574097135,
+      "n_parameters": 140067
+    },
+    {
+      "config": "porte_inversee",
+      "seed": 44,
+      "split": "val",
+      "auprc": 0.8635196025213214,
+      "n_parameters": 140067
+    },
+    {
+      "config": "porte_inversee",
+      "seed": 44,
+      "split": "test",
+      "auprc": 0.6967093412734169,
+      "n_parameters": 140067
+    },
+    {
+      "config": "porte_inversee",
+      "seed": 45,
+      "split": "val",
+      "auprc": 0.875206297475439,
+      "n_parameters": 140067
+    },
+    {
+      "config": "porte_inversee",
+      "seed": 45,
+      "split": "test",
+      "auprc": 0.8015171608818812,
+      "n_parameters": 140067
+    },
+    {
+      "config": "porte_inversee",
+      "seed": 46,
+      "split": "val",
+      "auprc": 0.8842295636838026,
+      "n_parameters": 140067
+    },
+    {
+      "config": "porte_inversee",
+      "seed": 46,
+      "split": "test",
+      "auprc": 0.8244534020390071,
+      "n_parameters": 140067
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "config": "encodeurs_de_zero",
+  "overrides": {
+    "train.encoder_init": "scratch"
+  },
+  "variant": "gmu",
+  "reused_final": false,
+  "rows": [
+    {
+      "config": "encodeurs_de_zero",
+      "seed": 42,
+      "split": "val",
+      "auprc": 0.8962009657766598,
+      "n_parameters": 131940
+    },
+    {
+      "config": "encodeurs_de_zero",
+      "seed": 42,
+      "split": "test",
+      "auprc": 0.5628435296853616,
+      "n_parameters": 131940
+    },
+    {
+      "config": "encodeurs_de_zero",
+      "seed": 43,
+      "split": "val",
+      "auprc": 0.8889622467995991,
+      "n_parameters": 131940
+    },
+    {
+      "config": "encodeurs_de_zero",
+      "seed": 43,
+      "split": "test",
+      "auprc": 0.7004288884455395,
+      "n_parameters": 131940
+    },
+    {
+      "config": "encodeurs_de_zero",
+      "seed": 44,
+      "split": "val",
+      "auprc": 0.8934414213792524,
+      "n_parameters": 131940
+    },
+    {
+      "config": "encodeurs_de_zero",
+      "seed": 44,
+      "split": "test",
+      "auprc": 0.6559375367279778,
+      "n_parameters": 131940
+    },
+    {
+      "config": "encodeurs_de_zero",
+      "seed": 45,
+      "split": "val",
+      "auprc": 0.9013129508789854,
+      "n_parameters": 131940
+    },
+    {
+      "config": "encodeurs_de_zero",
+      "seed": 45,
+      "split": "test",
+      "auprc": 0.46990490682230485,
+      "n_parameters": 131940
+    },
+    {
+      "config": "encodeurs_de_zero",
+      "seed": 46,
+      "split": "val",
+      "auprc": 0.9010179646350261,
+      "n_parameters": 131940
+    },
+    {
+      "config": "encodeurs_de_zero",
+      "seed": 46,
+      "split": "test",
+      "auprc": 0.7530692893416108,
+      "n_parameters": 131940
+    }
+  ]
+}

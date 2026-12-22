@@ -1,0 +1,152 @@
+[
+  {
+    "variant": "image_only",
+    "seed": 42,
+    "fold": "2019-2020",
+    "epochs": 4,
+    "fold_auprc": 0.3360215500900115,
+    "fold_prevalence": 0.13559322033898305,
+    "fold_n": 118,
+    "fold_roc_auc": 0.7457107843137254
+  },
+  {
+    "variant": "image_only",
+    "seed": 43,
+    "fold": "2019-2020",
+    "epochs": 4,
+    "fold_auprc": 0.351706700767789,
+    "fold_prevalence": 0.13559322033898305,
+    "fold_n": 118,
+    "fold_roc_auc": 0.7837009803921569
+  },
+  {
+    "variant": "image_only",
+    "seed": 44,
+    "fold": "2019-2020",
+    "epochs": 4,
+    "fold_auprc": 0.4464093432328337,
+    "fold_prevalence": 0.13559322033898305,
+    "fold_n": 118,
+    "fold_roc_auc": 0.7959558823529411
+  },
+  {
+    "variant": "meteo_only",
+    "seed": 42,
+    "fold": "2019-2020",
+    "epochs": 16,
+    "fold_auprc": 0.3170958182598976,
+    "fold_prevalence": 0.13559322033898305,
+    "fold_n": 118,
+    "fold_roc_auc": 0.8155637254901961
+  },
+  {
+    "variant": "meteo_only",
+    "seed": 43,
+    "fold": "2019-2020",
+    "epochs": 16,
+    "fold_auprc": 0.4440926092232943,
+    "fold_prevalence": 0.13559322033898305,
+    "fold_n": 118,
+    "fold_roc_auc": 0.8903186274509804
+  },
+  {
+    "variant": "meteo_only",
+    "seed": 44,
+    "fold": "2019-2020",
+    "epochs": 16,
+    "fold_auprc": 0.35916751952757386,
+    "fold_prevalence": 0.13559322033898305,
+    "fold_n": 118,
+    "fold_roc_auc": 0.8547794117647058
+  },
+  {
+    "variant": "late",
+    "seed": 42,
+    "fold": "2019-2020",
+    "epochs": 1,
+    "fold_auprc": 0.635333461817776,
+    "fold_prevalence": 0.13559322033898305,
+    "fold_n": 118,
+    "fold_roc_auc": 0.8995098039215687
+  },
+  {
+    "variant": "late",
+    "seed": 43,
+    "fold": "2019-2020",
+    "epochs": 1,
+    "fold_auprc": 0.6926563344829619,
+    "fold_prevalence": 0.13559322033898305,
+    "fold_n": 118,
+    "fold_roc_auc": 0.9105392156862746
+  },
+  {
+    "variant": "late",
+    "seed": 44,
+    "fold": "2019-2020",
+    "epochs": 1,
+    "fold_auprc": 0.6495090630616946,
+    "fold_prevalence": 0.13559322033898305,
+    "fold_n": 118,
+    "fold_roc_auc": 0.9252450980392157
+  },
+  {
+    "variant": "concat",
+    "seed": 42,
+    "fold": "2019-2020",
+    "epochs": 11,
+    "fold_auprc": 0.795939579211638,
+    "fold_prevalence": 0.13559322033898305,
+    "fold_n": 118,
+    "fold_roc_auc": 0.9656862745098038
+  },
+  {
+    "variant": "concat",
+    "seed": 43,
+    "fold": "2019-2020",
+    "epochs": 11,
+    "fold_auprc": 0.7697254642376594,
+    "fold_prevalence": 0.13559322033898305,
+    "fold_n": 118,
+    "fold_roc_auc": 0.9552696078431372
+  },
+  {
+    "variant": "concat",
+    "seed": 44,
+    "fold": "2019-2020",
+    "epochs": 11,
+    "fold_auprc": 0.5898565811797004,
+    "fold_prevalence": 0.13559322033898305,
+    "fold_n": 118,
+    "fold_roc_auc": 0.9307598039215685
+  },
+  {
+    "variant": "gmu",
+    "seed": 42,
+    "fold": "2019-2020",
+    "epochs": 6,
+    "fold_auprc": 0.855197771577082,
+    "fold_prevalence": 0.13559322033898305,
+    "fold_n": 118,
+    "fold_roc_auc": 0.9632352941176471
+  },
+  {
+    "variant": "gmu",
+    "seed": 43,
+    "fold": "2019-2020",
+    "epochs": 6,
+    "fold_auprc": 0.8666711788605806,
+    "fold_prevalence": 0.13559322033898305,
+    "fold_n": 118,
+    "fold_roc_auc": 0.9810049019607843
+  },
+  {
+    "variant": "gmu",
+    "seed": 44,
+    "fold": "2019-2020",
+    "epochs": 6,
+    "fold_auprc": 0.7239273114133467,
+    "fold_prevalence": 0.13559322033898305,
+    "fold_n": 118,
+    "fold_roc_auc": 0.9166666666666666
+  }
+]

@@ -1,0 +1,96 @@
+{
+  "param": "model.modality_dropout.image",
+  "best": 0.42371259090733837,
+  "rows": [
+    {
+      "param": "model.modality_dropout.image",
+      "value": 0.0,
+      "seed": 42,
+      "val_auprc": 0.8923467171179483
+    },
+    {
+      "param": "model.modality_dropout.image",
+      "value": 0.0,
+      "seed": 43,
+      "val_auprc": 0.8845198986320651
+    },
+    {
+      "param": "model.modality_dropout.image",
+      "value": 0.0,
+      "seed": 44,
+      "val_auprc": 0.8875021018730085
+    },
+    {
+      "param": "model.modality_dropout.image",
+      "value": 0.125,
+      "seed": 42,
+      "val_auprc": 0.8779305088060434
+    },
+    {
+      "param": "model.modality_dropout.image",
+      "value": 0.125,
+      "seed": 43,
+      "val_auprc": 0.8924564897920869
+    },
+    {
+      "param": "model.modality_dropout.image",
+      "value": 0.125,
+      "seed": 44,
+      "val_auprc": 0.8821380314897275
+    },
+    {
+      "param": "model.modality_dropout.image",
+      "value": 0.25,
+      "seed": 42,
+      "val_auprc": 0.8742717477817802
+    },
+    {
+      "param": "model.modality_dropout.image",
+      "value": 0.25,
+      "seed": 43,
+      "val_auprc": 0.8769874891286331
+    },
+    {
+      "param": "model.modality_dropout.image",
+      "value": 0.25,
+      "seed": 44,
+      "val_auprc": 0.8813071673891001
+    },
+    {
+      "param": "model.modality_dropout.image",
+      "value": 0.375,
+      "seed": 42,
+      "val_auprc": 0.8963995821189812
+    },
+    {
+      "param": "model.modality_dropout.image",
+      "value": 0.375,
+      "seed": 43,
+      "val_auprc": 0.8642723376378227
+    },
+    {
+      "param": "model.modality_dropout.image",
+      "value": 0.375,
+      "seed": 44,
+      "val_auprc": 0.8811233281364647
+    },
+    {
+      "param": "model.modality_dropout.image",
+      "value": 0.5,
+      "seed": 42,
+      "val_auprc": 0.8874487126711929
+    },
+    {
+      "param": "model.modality_dropout.image",
+      "value": 0.5,
+      "seed": 43,
+      "val_auprc": 0.8760550103150545
+    },
+    {
+      "param": "model.modality_dropout.image",
+      "value": 0.5,
+      "seed": 44,
+      "val_auprc": 0.8807576793519114
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "variant": "meteo_only",
+  "best_value": 0.8166082430139342,
+  "best_trial": 0,
+  "params": {
+    "train.lr": 0.0005611516415334506,
+    "train.lr_enc": 0.0025369990766817706,
+    "train.batch_size": 16,
+    "train.weight_decay": 2.9375384576328295e-05,
+    "model.head.dropout": 0.02904180608409973,
+    "model.head.hidden": 16
+  },
+  "best_epoch": 16,
+  "n_trials": 30,
+  "n_complete": 20,
+  "n_pruned": 10,
+  "duration_s": 237.2,
+  "importance": {
+    "train.weight_decay": 0.47857699407296567,
+    "train.lr_enc": 0.4662827860982047,
+    "model.head.dropout": 0.03547732265922127,
+    "train.lr": 0.01907312701903532,
+    "train.batch_size": 0.0003215512757000516,
+    "model.head.hidden": 0.00026821887487277294
+  }
+}

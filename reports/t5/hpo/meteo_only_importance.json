@@ -1,0 +1,8 @@
+{
+  "train.weight_decay": 0.47857699407296567,
+  "train.lr_enc": 0.4662827860982047,
+  "model.head.dropout": 0.03547732265922127,
+  "train.lr": 0.01907312701903532,
+  "train.batch_size": 0.0003215512757000516,
+  "model.head.hidden": 0.00026821887487277294
+}

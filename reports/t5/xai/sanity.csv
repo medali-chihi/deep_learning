@@ -1,0 +1,25 @@
+couche_randomisee_jusqua,methode,spearman
+head,IG image,0.6350974301902538
+head,Grad-CAM,0.3920233057250234
+head,IG météo,0.7869782291379294
+fusion,IG image,0.6838526703629473
+fusion,Grad-CAM,0.17145293117051674
+fusion,IG météo,0.8143941617854841
+aux,IG image,0.6838526703629473
+aux,Grad-CAM,0.17145293117051674
+aux,IG météo,0.8143941617854841
+encoders.meteo,IG image,0.7582056580358397
+encoders.meteo,Grad-CAM,0.36248832378292234
+encoders.meteo,IG météo,0.21776401952371444
+encoders.image.proj,IG image,0.5854140630577717
+encoders.image.proj,Grad-CAM,0.3638913191867718
+encoders.image.proj,IG météo,0.2656144142606233
+encoders.image.b3,IG image,0.5293005297777528
+encoders.image.b3,Grad-CAM,0.12649660062396184
+encoders.image.b3,IG météo,0.23086964054274986
+encoders.image.b2,IG image,0.5255937474080947
+encoders.image.b2,Grad-CAM,0.050127498061005735
+encoders.image.b2,IG météo,0.24163759803645124
+encoders.image.b1,IG image,0.5186773302279948
+encoders.image.b1,Grad-CAM,-0.046409571355069255
+encoders.image.b1,IG météo,0.23822868067590217

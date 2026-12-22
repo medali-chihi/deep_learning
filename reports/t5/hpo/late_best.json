@@ -1,0 +1,30 @@
+{
+  "variant": "late",
+  "best_value": 0.8988608374384236,
+  "best_trial": 6,
+  "params": {
+    "train.lr": 0.0011103647313054626,
+    "train.lr_enc": 0.0004280849161757092,
+    "train.batch_size": 32,
+    "train.weight_decay": 0.0008113929572637835,
+    "model.head.dropout": 0.15717799053816334,
+    "model.head.hidden": 32,
+    "train.encoder_init": "pretrained",
+    "train.freeze_epochs": 10
+  },
+  "best_epoch": 1,
+  "n_trials": 30,
+  "n_complete": 29,
+  "n_pruned": 1,
+  "duration_s": 711.3,
+  "importance": {
+    "train.weight_decay": 0.7910898806923039,
+    "train.lr_enc": 0.08490902738982442,
+    "model.head.dropout": 0.04662389880781765,
+    "train.batch_size": 0.027861297549948788,
+    "train.freeze_epochs": 0.019337659110912245,
+    "train.encoder_init": 0.013558804036266353,
+    "train.lr": 0.012744363855124199,
+    "model.head.hidden": 0.003875068557802408
+  }
+}

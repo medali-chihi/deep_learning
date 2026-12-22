@@ -1,0 +1,78 @@
+{
+  "config": "complet",
+  "overrides": {},
+  "variant": "gmu",
+  "reused_final": true,
+  "rows": [
+    {
+      "config": "complet",
+      "seed": 42,
+      "split": "val",
+      "auprc": 0.8983753791118129,
+      "n_parameters": 131940
+    },
+    {
+      "config": "complet",
+      "seed": 42,
+      "split": "test",
+      "auprc": 0.8082569310330758,
+      "n_parameters": 131940
+    },
+    {
+      "config": "complet",
+      "seed": 43,
+      "split": "val",
+      "auprc": 0.8643909643366205,
+      "n_parameters": 131940
+    },
+    {
+      "config": "complet",
+      "seed": 43,
+      "split": "test",
+      "auprc": 0.7094557845297976,
+      "n_parameters": 131940
+    },
+    {
+      "config": "complet",
+      "seed": 44,
+      "split": "val",
+      "auprc": 0.9013095340013032,
+      "n_parameters": 131940
+    },
+    {
+      "config": "complet",
+      "seed": 44,
+      "split": "test",
+      "auprc": 0.7321255986255077,
+      "n_parameters": 131940
+    },
+    {
+      "config": "complet",
+      "seed": 45,
+      "split": "val",
+      "auprc": 0.858930443087753,
+      "n_parameters": 131940
+    },
+    {
+      "config": "complet",
+      "seed": 45,
+      "split": "test",
+      "auprc": 0.668829581703223,
+      "n_parameters": 131940
+    },
+    {
+      "config": "complet",
+      "seed": 46,
+      "split": "val",
+      "auprc": 0.8780970304594222,
+      "n_parameters": 131940
+    },
+    {
+      "config": "complet",
+      "seed": 46,
+      "split": "test",
+      "auprc": 0.790451693841187,
+      "n_parameters": 131940
+    }
+  ]
+}
