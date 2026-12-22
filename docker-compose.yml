@@ -1,0 +1,106 @@
+# Projet 7 — service complet (T6) : registre MLflow, API d'inférence, interface, monitoring (Prometheus + Grafana).
+#   docker compose up -d --build        puis  http://localhost:8501 (interface), :8000/docs (API),
+#                                             :3000 (Grafana), :9090 (Prometheus), :5000 (MLflow)
+# Prérequis : le paquet du modèle models/t6/package (dvc pull ou dvc repro t6_package).
+# Images publiées par la CI : IMAGE_PREFIX=ghcr.io/<propriétaire>/<dépôt> TAG=<version> docker compose up -d
+name: projet7
+
+x-service-env: &service-env
+  MLFLOW_TRACKING_URI: http://mlflow:5000
+  MODEL_NAME: projet7-stress-hydrique
+  MODEL_ALIAS: champion
+  PREDICTION_LOG: /data/logs/predictions.jsonl
+
+services:
+  mlflow:                       # registre de modèles (backend SQLite, artefacts servis par le serveur)
+    image: ghcr.io/mlflow/mlflow:v3.1.4
+    command: >
+      mlflow server --host 0.0.0.0 --port 5000
+      --backend-store-uri sqlite:////mlflow/mlflow.db
+      --artifacts-destination /mlflow/artifacts --serve-artifacts
+    volumes: [mlflow-data:/mlflow]
+    ports: ["5000:5000"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/health', timeout=4)"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+
+  register:                     # une seule fois : enregistre le paquet comme « champion » si le registre est vide
+    image: ${IMAGE_PREFIX:-projet7}-api:${TAG:-dev}
+    build: {context: ., dockerfile: docker/Dockerfile, target: api}
+    command: ["python", "-m", "src.serving.registry", "register", "--package", "/package", "--if-empty"]
+    environment: *service-env
+    volumes: ["./models/t6/package:/package:ro"]
+    depends_on:
+      mlflow: {condition: service_healthy}
+    restart: "no"
+
+  api:
+    image: ${IMAGE_PREFIX:-projet7}-api:${TAG:-dev}
+    build: {context: ., dockerfile: docker/Dockerfile, target: api}
+    environment:
+      <<: *service-env
+      RELOAD_INTERVAL_S: "30"
+    volumes: [prod-logs:/data/logs]
+    ports: ["8000:8000"]
+    depends_on:
+      register: {condition: service_completed_successfully}
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits: {cpus: "2", memory: 1g}
+
+  monitor:                      # dérive des données et des prédictions -> métriques Prometheus (port 8001)
+    image: ${IMAGE_PREFIX:-projet7}-monitor:${TAG:-dev}
+    build: {context: ., dockerfile: docker/Dockerfile, target: monitor}
+    environment:
+      <<: *service-env
+      REPORT_DIR: /data/reports
+    volumes: [prod-logs:/data/logs:ro, monitor-reports:/data/reports]
+    ports: ["8001:8001"]
+    depends_on:
+      api: {condition: service_healthy}
+    restart: unless-stopped
+
+  ui:
+    image: ${IMAGE_PREFIX:-projet7}-ui:${TAG:-dev}
+    build: {context: ., dockerfile: docker/Dockerfile.ui}
+    environment:
+      API_URL: http://api:8000
+      PUBLIC_LINKS: '{"API (docs)": "http://localhost:8000/docs", "Grafana": "http://localhost:3000", "Prometheus": "http://localhost:9090", "MLflow": "http://localhost:5000"}'
+    ports: ["8501:8501"]
+    depends_on:
+      api: {condition: service_healthy}
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    command: ["--config.file=/etc/prometheus/prometheus.yml", "--storage.tsdb.retention.time=15d"]
+    volumes:
+      - ./monitoring/prometheus:/etc/prometheus:ro
+      - prometheus-data:/prometheus
+    ports: ["9090:9090"]
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:12.1.1
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/projet7.json
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    ports: ["3000:3000"]
+    depends_on: [prometheus]
+    restart: unless-stopped
+
+volumes:
+  mlflow-data:
+  prod-logs:
+  monitor-reports:
+  prometheus-data:
+  grafana-data:

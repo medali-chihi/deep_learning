@@ -16,6 +16,22 @@ from src.common import get_logger, load_config, load_sites, meteo_period
 log = get_logger("preprocessing.meteo")
 
 
+def clean_daily(df: pd.DataFrame, params: list, start, end, max_gap: int):
+    """Série journalière -> grille complète [start, end], trous courts (<= max_gap jours) interpolés.
+    Les valeurs manquantes de NASA POWER (fill_value) doivent déjà valoir NaN.
+    Utilisée par le pipeline ET par l'API d'inférence.
+    Renvoie (df indexé par date, (jours absents, NaN, NaN restants))."""
+    df = df.drop_duplicates("date").set_index("date").sort_index()
+    full = pd.date_range(start, end, freq="D")
+    n_missing_days = len(full.difference(df.index))
+    df = df.reindex(full)
+    df.index.name = "date"
+    n_nan = int(df[params].isna().sum().sum())
+    df[params] = df[params].interpolate(limit=max_gap, limit_area="inside")
+    n_left = int(df[params].isna().sum().sum())
+    return df, (n_missing_days, n_nan, n_left)
+
+
 def main(config_path: str) -> None:
     cfg = load_config(config_path)
     params = cfg["meteo"]["parameters"]
@@ -26,14 +42,7 @@ def main(config_path: str) -> None:
     frames = []
     for site in load_sites(cfg):
         df = pd.read_csv(raw_dir / f"meteo_{site['id']}_{start}_{end}.csv", parse_dates=["date"])
-        df = df.drop_duplicates("date").set_index("date").sort_index()
-        full = pd.date_range(start, end, freq="D")
-        n_missing_days = len(full.difference(df.index))
-        df = df.reindex(full)
-        df.index.name = "date"
-        n_nan = int(df[params].isna().sum().sum())
-        df[params] = df[params].interpolate(limit=max_gap, limit_area="inside")
-        n_left = int(df[params].isna().sum().sum())
+        df, (n_missing_days, n_nan, n_left) = clean_daily(df, params, start, end, max_gap)
         df["site_id"] = site["id"]
         log.info("%-12s %d jours, %d jours absents, %d NaN -> %d après interpolation (<= %d j)",
                  site["id"], len(df), n_missing_days, n_nan, n_left, max_gap)

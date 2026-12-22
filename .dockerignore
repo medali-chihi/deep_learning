@@ -1,0 +1,8 @@
+# Contexte de construction minimal : seuls le code, la configuration et l'interface sont copiés
+*
+!src/
+!configs/params.yaml
+!docker/requirements-*.txt
+!ui/
+**/__pycache__
+**/*.pyc

@@ -1,0 +1,5 @@
+# Interface de démonstration : appelle l'API (aucun modèle chargé dans ce conteneur)
+streamlit==1.50.0
+requests==2.32.5
+numpy==2.0.2
+pandas==2.3.3

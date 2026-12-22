@@ -38,6 +38,7 @@ from rasterio.warp import transform as warp_transform
 from rasterio.windows import Window, from_bounds
 
 from src.common import append_log, load_config, load_sites
+from src.preprocessing.sentinel2 import patch_status  # noqa: F401  (règle partagée avec l'API)
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s | %(levelname)s | %(message)s")
 log = logging.getLogger("ingestion.sentinel2")
@@ -131,20 +132,6 @@ def fetch_item(cfg: dict, item: dict, site: dict):
     scale = np.array([r.get("scale", 1.0) for r in rb], dtype=np.float32)
     offset = np.array([r.get("offset", 0.0) for r in rb], dtype=np.float32)
     return bands, scl, scale, offset, bounds
-
-
-def patch_status(cfg: dict, scl: np.ndarray):
-    """Fractions nuage / no-data (SCL) et décision de rejet, selon les seuils de la config."""
-    s2 = cfg["sentinel2"]
-    nodata = float(np.isin(scl, s2["scl_nodata_classes"]).mean())
-    cloud = float(np.isin(scl, s2["scl_cloud_classes"]).mean())
-    if nodata > s2["max_patch_nodata_frac"]:
-        status = "rejected_nodata"
-    elif cloud > s2["max_patch_cloud_frac"]:
-        status = "rejected_cloud"
-    else:
-        status = "kept"
-    return cloud, nodata, status
 
 
 def load_cached(path: Path, item_id: str, site: dict):

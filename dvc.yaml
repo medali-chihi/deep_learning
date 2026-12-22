@@ -420,3 +420,85 @@ stages:
           cache: false
       - reports/t5/MODEL_CARD.md:
           cache: false
+
+  # ===================================================================================== T6 : déploiement et MLOps
+  t6_package:                    # partie A : ONNX (champion + repli météo), non-régression, seuils, référence
+    cmd: python -m src.serving.export --config ${CFG}
+    deps:
+      - src/serving/export.py
+      - src/serving/features.py
+      - src/preprocessing
+      - src/alignment/build_samples.py
+      - models/t5
+      - reports/t5/eval/per_seed.csv
+      - reports/t5/MODEL_CARD.md
+      - data/processed/splits
+    params:
+      - configs/params.yaml:
+          - t6.champion
+          - t6.fallback
+          - t6.threshold
+          - t6.non_regression_atol
+          - t6.monitoring.period_size
+          - t6.monitoring.calibration_periods
+          - t6.monitoring.alpha_calibration
+          - sentinel2
+          - preprocessing
+          - alignment
+    outs:
+      - models/t6/package
+      - reports/t6/package:
+          cache: false
+
+  t6_register:                   # partie A : nouvelle version dans le registre MLflow (alias champion)
+    cmd: python -m src.serving.registry register --config ${CFG} --package models/t6/package --out reports/t6/registry.json
+    deps:
+      - src/serving/registry.py
+      - models/t6/package
+    outs:
+      - reports/t6/registry.json:
+          cache: false
+
+  t6_load:                       # partie B : latence p50 / p95 et débit sous charge légère (API uvicorn locale)
+    cmd: python -m src.monitoring.load_test --config ${CFG}
+    deps:
+      - src/serving
+      - src/monitoring/load_test.py
+      - reports/t6/registry.json
+    outs:
+      - reports/t6/load:
+          cache: false
+
+  t6_scenario:                   # partie D : flux de production avec dérive progressive des images
+    cmd: python -m src.monitoring.scenario --config ${CFG}
+    deps:
+      - src/serving
+      - src/monitoring/scenario.py
+      - src/monitoring/drift.py
+      - src/monitoring/stream.py
+      - reports/t6/registry.json
+    params:
+      - configs/params.yaml:
+          - t6.scenario
+          - t6.monitoring
+    outs:
+      - reports/t6/scenario:
+          cache: false
+
+  t6_retrain:                    # partie D : réentraînement déclenché par l'alerte, challenger vs champion, promotion
+    cmd: python -m src.monitoring.retrain --config ${CFG} --register --trigger reports/t6/scenario/scenario.json
+    deps:
+      - src/monitoring/retrain.py
+      - src/serving/export.py
+      - src/serving/registry.py
+      - models/t5
+      - data/processed/splits
+      - reports/t6/scenario/scenario.json
+    params:
+      - configs/params.yaml:
+          - t6.retrain
+    outs:
+      - models/t6/challenger
+      - models/t6/challenger.pt
+      - reports/t6/retrain:
+          cache: false

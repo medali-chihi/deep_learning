@@ -277,3 +277,71 @@ t5:
     max_size_mb: 5
     tie_auprc: 0.02                    # écart d'AUC-PR (validation croisée) sous lequel deux modèles sont à égalité
     registry_name: projet7-stress-hydrique
+
+# ---------------------------------------------------------------------------------------------
+# Tâche 6 : déploiement, monitoring et boucle de réentraînement
+# ---------------------------------------------------------------------------------------------
+t6:
+  out_dir: reports/t6
+  package_dir: models/t6/package           # paquet d'inférence (ONNX + configuration + référence de monitoring)
+  experiment: projet7-t6-serving
+  registry_name: projet7-stress-hydrique   # même modèle enregistré qu'en T5 (v1 = PyTorch T5)
+  alias: champion
+  champion: {variant: concat, seed: 42}    # modèle final sélectionné en T5 (partie F)
+  # Image absente : la T5 (partie D) montre que la fusion sans image (AUC-PR 0,25) fait moins bien que le
+  # modèle météo seul (0,55) -> repli sur ce modèle ; graine = meilleure AUC-PR de validation (règle T5).
+  fallback: {variant: meteo_only, seed: best_val}
+  onnx_opset: 17
+  non_regression_atol: 1.0e-4               # écart max toléré entre PyTorch et ONNX Runtime (logits)
+  # Seuil de décision choisi sur la VALIDATION (jamais sur le test), par mode d'inférence. En T5, le seuil
+  # « F1 max » (0,954) ne transférait pas à la saison de test (rappel nul) : la règle est déclarée ici,
+  # avant toute mesure sur le test : plus grand seuil qui garde un rappel de validation >= recall_target.
+  threshold: {policy: recall_target, recall_target: 0.8}
+  api:
+    max_image_bytes: 2000000                # patch 10 x 64 x 64 uint16 compressé : ~45 ko
+    max_meteo_bytes: 200000
+    min_meteo_days: 30
+    log_path: logs/serving/predictions.jsonl
+    retention_days: 90                      # durée de conservation du journal des prédictions
+    reload_interval_s: 60                   # vérification de l'alias du registre (promotion d'un challenger)
+    meteo_bounds:                           # bornes physiques acceptées (au-delà : erreur 422)
+      T2M: [-30, 60]
+      T2M_MAX: [-30, 65]
+      T2M_MIN: [-40, 55]
+      PRECTOTCORR: [0, 500]
+      RH2M: [0, 100]
+      ALLSKY_SFC_SW_DWN: [0, 45]
+      WS2M: [0, 60]
+      GWETTOP: [0, 1]
+      GWETROOT: [0, 1]
+  monitoring:
+    period_size: 40                         # prédictions par période (si la requête n'indique pas de période)
+    min_period_size: 20
+    n_permutations: 200                     # p-valeur MMD par permutation (information)
+    # Seuils des statistiques de dérive (MMD² image, écart de luminosité, KS météo max, PSI des prédictions) :
+    # quantile 1 - alpha_calibration de leur distribution sur des périodes tirées de la saison de VALIDATION
+    # (une saison normale jamais vue à l'entraînement) ; calculés à l'export du paquet (reference.npz).
+    calibration_periods: 300
+    alpha_calibration: 0.01
+    consecutive: 2                          # périodes consécutives en dérive avant l'alerte
+    missing_image_alert: 0.5                # T5 : au-delà de 50 % d'images absentes, l'AUC-PR s'effondre
+    recall_alert: 0.5                       # performance réelle (étiquettes reçues) : rappel du stress
+    min_labels_pos: 5                       # au moins 5 cas de stress étiquetés dans la fenêtre
+    perf_window: 3                          # fenêtre glissante (périodes) pour la performance réelle
+    interval_s: 15                          # fréquence de calcul du service de monitoring
+  scenario:
+    seed: 0
+    n_periods: 12
+    per_period: 40
+    drift_start: 4                          # première période dérivée
+    darkening_step: 0.08                    # facteur de luminosité : 1 - 0,08 x (k - début + 1)
+    darkening_floor: 0.4
+    label_delay: 1                          # étiquettes connues une période plus tard
+  retrain:
+    seed: 42
+    darkening_range: [0.4, 1.0]             # nouvelles acquisitions simulées : luminosité tirée dans cet intervalle
+    epochs: 15
+    lr: 3.0e-4
+    reference_darkening: 0.6                # jeu de référence « production » : validation assombrie
+    min_gain_drift: 0.02                    # promotion si gain >= 0,02 d'AUC-PR sur la référence dérivée
+    max_loss_clean: 0.02                    # ... et perte <= 0,02 sur la validation d'origine

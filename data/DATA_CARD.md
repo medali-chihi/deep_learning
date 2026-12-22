@@ -74,3 +74,27 @@ Taux de rejet nuageux par site : de 17,8 % (jendouba_01) à 47,8 % (beja_03).
 
 Recherche et enseignement (projet de Deep Learning, ING5 Data Science, Université SESAME). Non validé
 pour une décision agronomique réelle.
+
+## 7. Déploiement et surveillance (T6)
+
+- **Entrées en production** : un patch Sentinel-2 L2A (`.npz` : bandes en DN, couche SCL, noms des bandes)
+  et/ou une série météo NASA POWER d'au moins 30 jours (`.csv`). L'une des deux peut manquer. Les mêmes
+  fonctions qu'à l'entraînement s'appliquent (`src/preprocessing`, `src/alignment`) : même règle de rejet
+  nuageux (> 30 %), même retrait de nir08 / swir16, mêmes statistiques de normalisation (train).
+  Écart nul sur les 720 échantillons (test de cohérence).
+- **Contrôles à l'entrée** : forme 64 × 64, type entier, bandes attendues, au moins 30 jours de météo,
+  bornes physiques par variable (ex. pluie 0-500 mm, humidité relative 0-100 %). Une entrée invalide
+  reçoit une erreur 422 qui nomme le champ.
+- **Référence de dérive** (`reference.npz` du paquet, versionnée avec le modèle) : embeddings image et
+  moyennes des canaux du **train**, moyennes météo du train, probabilités de la validation. Les seuils
+  d'alerte sont calibrés sur des périodes tirées de la **saison de validation** : une saison normale ne doit
+  pas déclencher d'alerte.
+- **Données collectées en production** : journal minimisé (ni image brute, ni coordonnées, ni identifiant de
+  parcelle, ni adresse IP), conservé 90 jours. Labels de retour (`/feedback`) reliés seulement à un
+  identifiant de requête aléatoire. Voir `docs/IA_RESPONSABLE.md`.
+- **Nouvelles données pour le réentraînement** : elles entrent par le même pipeline DVC (`dvc repro`) et
+  reçoivent une nouvelle version de `dvc.lock`. La version des données est enregistrée comme tag de chaque
+  version du modèle dans le registre (`data_samples_md5`, `data_splits_md5`).
+- **Dérive simulée** (`reports/t6/scenario/`) : assombrissement progressif des réflectances, à partir des
+  échantillons du test. Il imite un capteur qui vieillit ou une correction atmosphérique modifiée. Le NDVI
+  est insensible à ce changement, la luminosité et les embeddings le détectent.

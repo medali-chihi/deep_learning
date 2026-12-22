@@ -1,0 +1,51 @@
+[
+  {
+    "nom": "stress_1",
+    "date": "2024-11-08",
+    "etiquette": "stress",
+    "mois": 11,
+    "pluie_30j_mm": 46.4
+  },
+  {
+    "nom": "stress_2",
+    "date": "2024-11-03",
+    "etiquette": "stress",
+    "mois": 11,
+    "pluie_30j_mm": 41.8
+  },
+  {
+    "nom": "stress_3",
+    "date": "2024-12-13",
+    "etiquette": "stress",
+    "mois": 12,
+    "pluie_30j_mm": 46.4
+  },
+  {
+    "nom": "sain_1",
+    "date": "2025-03-08",
+    "etiquette": "pas_de_stress",
+    "mois": 3,
+    "pluie_30j_mm": 41.7
+  },
+  {
+    "nom": "sain_2",
+    "date": "2025-03-13",
+    "etiquette": "pas_de_stress",
+    "mois": 3,
+    "pluie_30j_mm": 22.9
+  },
+  {
+    "nom": "sain_3",
+    "date": "2025-04-22",
+    "etiquette": "pas_de_stress",
+    "mois": 4,
+    "pluie_30j_mm": 115.2
+  },
+  {
+    "nom": "nuageux_1",
+    "date": "2024-12-28",
+    "etiquette": "inconnue",
+    "mois": 12,
+    "nuages": 1.0
+  }
+]

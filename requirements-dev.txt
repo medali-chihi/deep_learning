@@ -2,3 +2,4 @@
 dvc==3.67.1
 pytest==8.4.2
 ruff==0.17.6
+httpx==0.28.1   # client de test de l'API (fastapi.testclient)

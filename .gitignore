@@ -23,3 +23,7 @@ reports/t5/shift/runs/
 models/t5_plis/
 logs/t5/
 reports/t5/RAPPORT_T5.html
+# T6 : journaux de prédictions produits par le scénario et le test de charge, caches de modèles
+reports/t6/scenario/predictions.jsonl
+reports/t6/load/predictions_charge.jsonl
+.cache/
