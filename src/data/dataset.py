@@ -19,11 +19,24 @@ from src.data.augment import ImageAugment, MeteoAugment
 MODALITIES = ("image", "meteo")
 
 
+def read_items(splits_dir, split, filters: dict = None) -> pd.DataFrame:
+    """Lignes d'un ou plusieurs splits (`split` : nom ou liste), filtrées par colonne (T5 : validation croisée par
+    saison, décalage géographique). La colonne dérivée `region` (préfixe de site_id) est disponible pour filtrer."""
+    names = [split] if isinstance(split, str) else list(split)
+    items = pd.concat([pd.read_csv(Path(splits_dir) / f"{s}.csv") for s in names], ignore_index=True)
+    if "site_id" in items:
+        items["region"] = items["site_id"].str.split("_").str[0]
+    for col, values in (filters or {}).items():
+        items = items[items[col].isin(values)]
+    return items.reset_index(drop=True)
+
+
 class MultimodalDataset(Dataset):
-    def __init__(self, cfg: dict, split: str, train: bool = False, seed: int = 0, modalities=MODALITIES):
+    def __init__(self, cfg: dict, split, train: bool = False, seed: int = 0, modalities=MODALITIES,
+                 filters: dict = None):
         P = cfg["paths"]
         self.dir = Path(P["processed_samples"])
-        self.items = pd.read_csv(Path(P["splits_dir"]) / f"{split}.csv")
+        self.items = read_items(P["splits_dir"], split, filters)
         stats = json.loads((Path(P["splits_dir"]) / "norm_stats.json").read_text(encoding="utf-8"))
         self.img_mean = np.array(stats["image"]["mean"], np.float32)[:, None, None]
         self.img_std = np.array(stats["image"]["std"], np.float32)[:, None, None] + 1e-6

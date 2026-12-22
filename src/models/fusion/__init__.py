@@ -9,5 +9,6 @@ from src.models.fusion.none import NoFusion
 FUSIONS = {"none": NoFusion, "concat": ConcatFusion, "gmu": GMUFusion, "late": LateFusion}
 
 
-def build_fusion(name: str, modalities: list, d: int, d_h: int):
-    return FUSIONS[name](modalities, d, d_h)
+def build_fusion(name: str, modalities: list, d: int, d_h: int, params: dict = None):
+    """`params` : hyperparamètres propres au module (model.fusion_params.<nom> dans params.yaml, T5)."""
+    return FUSIONS[name](modalities, d, d_h, **(params or {}))

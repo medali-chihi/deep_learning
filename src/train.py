@@ -9,6 +9,14 @@
 - MLflow : paramètres complets, tags (type de modèle, auteur, commit Git, empreintes DVC), courbes par
   époque (pertes, AUC-PR, temps, mémoire), artefacts (point de contrôle, config, courbes).
 
+T5 (options, valeurs par défaut = comportement T4 inchangé) :
+- `train.lr_enc` : taux d'apprentissage propre aux encodeurs (sinon `train.lr` pour tout le modèle) ;
+- `train.encoder_init: pretrained` : encodeurs initialisés depuis les modèles unimodaux T5 de même graine,
+  figés pendant `train.freeze_epochs` époques (0 = affinés dès le début, ≥ epochs = toujours figés) ;
+- `spec` : nom du run, dossiers de sortie, expérience MLflow, splits/filtres (validation croisée par saison,
+  décalage géographique), nombre d'époques fixe sans validation, run MLflow imbriqué (essais Optuna) ;
+- `trial` : essai Optuna, élagué (pruning) si l'AUC-PR de validation est sous la médiane des essais précédents.
+
 Usage :
     python -m src.train --config configs/params.yaml --variant gmu --seed 42
 """
@@ -116,112 +124,204 @@ def flatten(d: dict, prefix: str = "") -> dict:
 
 
 # ----------------------------------------------------------------------------- entraînement
-def fit(cfg: dict, variant: str, seed: int, use_mlflow: bool = True) -> dict:
+def default_spec(cfg: dict, variant: str, seed: int) -> dict:
+    return {"name": f"{variant}_s{seed}", "models_dir": cfg["paths"]["models_dir"],
+            "runs_dir": cfg["paths"]["runs_dir"], "experiment": cfg["mlflow"]["experiment"],
+            "train_split": "train", "val_split": "val", "train_filter": None, "val_filter": None,
+            "fixed_epochs": None, "save_model": True, "nested": False, "tags": {}, "log_artifacts": True}
+
+
+def load_pretrained_encoders(model, cfg: dict, seed: int) -> None:
+    """Copie les encodeurs des modèles unimodaux (même graine) dans un modèle multimodal."""
+    pattern = cfg["t5"]["pretrained"]
+    for m in model.mods:
+        src = {"image": "image_only", "meteo": "meteo_only"}[m]
+        ck = torch.load(pattern.format(variant=src, seed=seed), map_location="cpu", weights_only=False)
+        prefix = f"encoders.{m}."
+        state = {k[len(prefix):]: v for k, v in ck["state_dict"].items() if k.startswith(prefix)}
+        model.encoders[m].load_state_dict(state)
+
+
+def set_encoders_frozen(model, frozen: bool) -> None:
+    for p in model.encoders.parameters():
+        p.requires_grad_(not frozen)
+    if frozen:
+        model.encoders.eval()                                     # BatchNorm figée elle aussi
+
+
+def make_optimizer(model, T: dict):
+    if T.get("lr_enc") is None:                                   # T4 : un seul taux pour tout le modèle
+        return torch.optim.AdamW(model.parameters(), lr=T["lr"], weight_decay=T["weight_decay"])
+    enc = list(model.encoders.parameters())
+    ids = {id(p) for p in enc}
+    rest = [p for p in model.parameters() if id(p) not in ids]
+    return torch.optim.AdamW([{"params": enc, "lr": T["lr_enc"]}, {"params": rest, "lr": T["lr"]}],
+                             weight_decay=T["weight_decay"])
+
+
+def fit(cfg: dict, variant: str, seed: int, use_mlflow: bool = True, spec: dict = None, trial=None) -> dict:
     T, M = cfg["train"], cfg["model"]
+    S = {**default_spec(cfg, variant, seed), **(spec or {})}
     set_seed(seed, T.get("num_threads", 4))
     mods = M["variants"][variant]["modalities"]
-    ds_tr = MultimodalDataset(cfg, "train", train=True, seed=seed, modalities=mods)
-    ds_va = MultimodalDataset(cfg, "val", train=False, modalities=mods)
+    ds_tr = MultimodalDataset(cfg, S["train_split"], train=True, seed=seed, modalities=mods,
+                              filters=S["train_filter"])
     tr = make_loader(ds_tr, T["batch_size"], True, seed)
-    va = make_loader(ds_va, 256, False, seed)
+    va = None
+    if S["val_split"] is not None:
+        ds_va = MultimodalDataset(cfg, S["val_split"], train=False, modalities=mods, filters=S["val_filter"])
+        va = make_loader(ds_va, 256, False, seed)
     y_tr = ds_tr.items["label"].to_numpy()
     pos_weight = float((y_tr == 0).sum() / max((y_tr == 1).sum(), 1))
 
     dims = in_dims(cfg)
     model = MultimodalModel(M, variant, dims)
-    opt = torch.optim.AdamW(model.parameters(), lr=T["lr"], weight_decay=T["weight_decay"])
+    pretrained = T.get("encoder_init", "scratch") == "pretrained" and len(mods) > 1
+    freeze_epochs = int(T.get("freeze_epochs", 0)) if pretrained else 0
+    if pretrained:
+        load_pretrained_encoders(model, cfg, seed)
+    opt = make_optimizer(model, T)
     sched = torch.optim.lr_scheduler.ReduceLROnPlateau(opt, mode="max", **T["lr_scheduler"])
-    run_name = f"{variant}_s{seed}"
-    log.info("%s : %d paramètres, %d train / %d val, pos_weight = %.2f",
-             run_name, model.n_parameters(), len(ds_tr), len(ds_va), pos_weight)
+    n_epochs = S["fixed_epochs"] or T["epochs"]
+    run_name = S["name"]
+    log.info("%s : %d paramètres, %d train / %s val, pos_weight = %.2f, encodeurs %s",
+             run_name, model.n_parameters(), len(ds_tr), len(va.dataset) if va else "-", pos_weight,
+             f"pré-entraînés, figés {freeze_epochs} ép." if pretrained else "de zéro")
 
     mlf = None
     if use_mlflow:
         import mlflow
         mlf = mlflow
         mlf.set_tracking_uri(cfg["mlflow"]["tracking_uri"])
-        mlf.set_experiment(cfg["mlflow"]["experiment"])
-        mlf.start_run(run_name=run_name)
+        if not S["nested"]:
+            mlf.set_experiment(S["experiment"])
+        mlf.start_run(run_name=run_name, nested=S["nested"])
         mlf.set_tags({"model_type": M["variants"][variant]["tag"], "variant": variant,
                       "author": cfg["mlflow"]["author"],
                       **git_info(), "dvc_lock_md5": file_md5("dvc.lock"),
-                      "data_splits_md5": file_md5(Path(cfg["paths"]["splits_dir"]) / "train.csv")})
+                      "data_splits_md5": file_md5(Path(cfg["paths"]["splits_dir"]) / "train.csv"), **S["tags"]})
         mlf.log_params({"variant": variant, "seed": seed, "pos_weight": round(pos_weight, 4),
                         "n_parameters": model.n_parameters(), **flatten(M["variants"][variant], "variant."),
                         **flatten({k: v for k, v in M.items() if k != "variants"}, "model."),
                         **flatten(T, "train."), **flatten(cfg.get("augment", {}), "augment.")})
 
-    best, best_state, wait, history = -1.0, None, 0, []
+    best, best_state, wait, history, best_epoch = -np.inf, None, 0, [], 0
     proc = psutil.Process()
-    for epoch in range(1, T["epochs"] + 1):
-        t0 = time.time()
-        model.train()
-        tot, n = 0.0, 0
-        for b in tr:
-            out = model(b["inputs"], b["mask"], b.get("lengths"))
-            loss = compute_loss(out, b["y"], pos_weight, M.get("aux_loss_weight", 0.0))
-            opt.zero_grad()
-            loss.backward()
-            torch.nn.utils.clip_grad_norm_(model.parameters(), T["grad_clip"])
-            opt.step()
-            tot, n = tot + loss.item() * len(b["y"]), n + len(b["y"])
-        p_va, y_va, _ = predict(model, va)
-        with torch.no_grad():
-            val_loss = float(torch.nn.functional.binary_cross_entropy(
-                torch.tensor(p_va).clamp(1e-6, 1 - 1e-6), torch.tensor(y_va),
-                weight=torch.where(torch.tensor(y_va) == 1, pos_weight, 1.0)))
-        s = scores(p_va, y_va)
-        sel = s["auprc"] if not np.isnan(s["auprc"]) else -val_loss
-        sched.step(sel)
-        row = {"epoch": epoch, "train_loss": tot / n, "val_loss": val_loss, "val_auprc": s["auprc"],
-               "val_roc_auc": s["roc_auc"], "lr": opt.param_groups[0]["lr"], "epoch_time_s": time.time() - t0,
-               "memory_mb": proc.memory_info().rss / 2 ** 20}
-        history.append(row)
+    try:
+        for epoch in range(1, n_epochs + 1):
+            t0 = time.time()
+            model.train()
+            frozen = epoch <= freeze_epochs
+            if pretrained:
+                set_encoders_frozen(model, frozen)
+            tot, n = 0.0, 0
+            for b in tr:
+                out = model(b["inputs"], b["mask"], b.get("lengths"))
+                loss = compute_loss(out, b["y"], pos_weight, M.get("aux_loss_weight", 0.0))
+                opt.zero_grad()
+                loss.backward()
+                torch.nn.utils.clip_grad_norm_(model.parameters(), T["grad_clip"])
+                opt.step()
+                tot, n = tot + loss.item() * len(b["y"]), n + len(b["y"])
+            row = {"epoch": epoch, "train_loss": tot / n, "lr": opt.param_groups[-1]["lr"],
+                   "epoch_time_s": time.time() - t0, "memory_mb": proc.memory_info().rss / 2 ** 20}
+            if va is not None:
+                p_va, y_va, _ = predict(model, va)
+                with torch.no_grad():
+                    val_loss = float(torch.nn.functional.binary_cross_entropy(
+                        torch.tensor(p_va).clamp(1e-6, 1 - 1e-6), torch.tensor(y_va),
+                        weight=torch.where(torch.tensor(y_va) == 1, pos_weight, 1.0)))
+                s = scores(p_va, y_va)
+                sel = s["auprc"] if not np.isnan(s["auprc"]) else -val_loss
+                sched.step(sel)
+                row.update(val_loss=val_loss, val_auprc=s["auprc"], val_roc_auc=s["roc_auc"])
+                row["epoch_time_s"] = time.time() - t0
+            history.append(row)
+            if mlf and not S["nested"]:
+                mlf.log_metrics({k: v for k, v in row.items() if k != "epoch" and not np.isnan(v)}, step=epoch)
+            log.info("%s ép. %02d | perte train %.4f | perte val %.4f | AUC-PR val %.4f | %.1f s | %.0f Mo",
+                     run_name, epoch, row["train_loss"], row.get("val_loss", np.nan), row.get("val_auprc", np.nan),
+                     row["epoch_time_s"], row["memory_mb"])
+            if va is None:                                        # nombre d'époques fixe (validation croisée)
+                best_epoch, best_state = epoch, None
+                continue
+            if trial is not None:
+                trial.report(sel, epoch)
+                if trial.should_prune():
+                    import optuna
+                    log.info("%s : essai élagué à l'époque %d", run_name, epoch)
+                    raise optuna.TrialPruned()
+            if sel > best + 1e-4:
+                best, wait, best_epoch = sel, 0, epoch
+                best_state = {k: v.detach().clone() for k, v in model.state_dict().items()}
+            else:
+                wait += 1
+                if wait >= T["early_stopping_patience"]:
+                    log.info("%s : arrêt anticipé à l'époque %d (meilleure : %d)", run_name, epoch, best_epoch)
+                    break
+    except BaseException:
         if mlf:
-            mlf.log_metrics({k: v for k, v in row.items() if k != "epoch" and not np.isnan(v)}, step=epoch)
-        log.info("%s ép. %02d | perte train %.4f | perte val %.4f | AUC-PR val %.4f | %.1f s | %.0f Mo",
-                 run_name, epoch, row["train_loss"], val_loss, s["auprc"], row["epoch_time_s"], row["memory_mb"])
-        if sel > best + 1e-4:
-            best, wait, best_epoch = sel, 0, epoch
-            best_state = {k: v.detach().clone() for k, v in model.state_dict().items()}
-        else:
-            wait += 1
-            if wait >= T["early_stopping_patience"]:
-                log.info("%s : arrêt anticipé à l'époque %d (meilleure : %d)", run_name, epoch, best_epoch)
-                break
+            _log_history(mlf, history)
+            mlf.set_tag("status", "pruned")
+            mlf.end_run(status="KILLED")
+        raise
 
-    model.load_state_dict(best_state)
-    p_va, y_va, g_va = predict(model, va)
-    thr = best_threshold(p_va, y_va)
-    val = scores(p_va, y_va, thr)
-    result = {"variant": variant, "seed": seed, "best_epoch": best_epoch, "epochs_run": len(history),
-              "threshold": thr, "n_parameters": model.n_parameters(),
+    if best_state is not None:
+        model.load_state_dict(best_state)
+    result = {"variant": variant, "seed": seed, "name": run_name, "best_epoch": best_epoch,
+              "epochs_run": len(history), "n_parameters": model.n_parameters(),
               "epoch_time_s": float(np.mean([h["epoch_time_s"] for h in history])),
-              "memory_mb": float(max(h["memory_mb"] for h in history)),
-              **{f"val_{k}": v for k, v in val.items()},
-              "val_gate_mean": None if g_va is None else float(g_va.mean()), "history": history}
+              "memory_mb": float(max(h["memory_mb"] for h in history))}
+    if va is not None:
+        p_va, y_va, g_va = predict(model, va)
+        thr = best_threshold(p_va, y_va)
+        val = scores(p_va, y_va, thr)
+        result.update(threshold=thr, **{f"val_{k}": v for k, v in val.items()},
+                      val_gate_mean=None if g_va is None else float(g_va.mean()))
+    else:
+        result["threshold"] = 0.5
+    result["history"] = history
+    result["model"] = model                                       # retiré avant l'écriture JSON
 
-    models_dir = Path(cfg["paths"]["models_dir"])
-    models_dir.mkdir(parents=True, exist_ok=True)
-    ckpt = models_dir / f"{run_name}.pt"
-    runs_dir = Path(cfg["paths"]["runs_dir"])
+    runs_dir = Path(S["runs_dir"])
     runs_dir.mkdir(parents=True, exist_ok=True)
+    ckpt = Path(S["models_dir"]) / f"{run_name}.pt"
     if mlf:
         result["mlflow_run_id"] = mlf.active_run().info.run_id
+        if S["nested"]:
+            _log_history(mlf, history)
         mlf.log_metrics({f"best_{k}": v for k, v in result.items()
                          if k.startswith("val_") and isinstance(v, float) and not np.isnan(v)})
-        mlf.log_metric("threshold", thr)
-    torch.save({"state_dict": model.state_dict(), "variant": variant, "seed": seed, "in_dims": dims,
-                "threshold": thr, "model_cfg": M, "mlflow_run_id": result.get("mlflow_run_id")}, ckpt)
-    (runs_dir / f"{run_name}.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
+        mlf.log_metric("threshold", result["threshold"])
+    if S["save_model"]:
+        ckpt.parent.mkdir(parents=True, exist_ok=True)
+        torch.save({"state_dict": model.state_dict(), "variant": variant, "seed": seed, "in_dims": dims,
+                    "threshold": result["threshold"], "model_cfg": M, "train_cfg": T,
+                    "mlflow_run_id": result.get("mlflow_run_id")}, ckpt)
+    (runs_dir / f"{run_name}.json").write_text(
+        json.dumps({k: v for k, v in result.items() if k != "model"}, indent=2), encoding="utf-8")
     if mlf:
-        _log_curves(mlf, history, run_name, runs_dir)
-        mlf.log_artifact(str(ckpt), "model")
-        mlf.log_artifact("configs/params.yaml", "config")
+        if S["log_artifacts"] and va is not None:
+            _log_curves(mlf, history, run_name, runs_dir)
+            if S["save_model"]:
+                mlf.log_artifact(str(ckpt), "model")
+            mlf.log_artifact("configs/params.yaml", "config")
         mlf.end_run()
-    log.info("%s : meilleure époque %d, AUC-PR val %.4f, seuil %.3f -> %s",
-             run_name, best_epoch, val["auprc"], thr, ckpt)
+    log.info("%s : meilleure époque %d, AUC-PR val %s, seuil %.3f", run_name, best_epoch,
+             f"{result['val_auprc']:.4f}" if "val_auprc" in result else "-", result["threshold"])
     return result
+
+
+def _log_history(mlf, history: list) -> None:
+    """Courbes par époque en un seul envoi (runs imbriqués des essais Optuna : moins d'écritures concurrentes)."""
+    from mlflow.entities import Metric
+    ts = int(time.time() * 1000)
+    ms = [Metric(k, float(v), ts, h["epoch"]) for h in history for k, v in h.items()
+          if k != "epoch" and not np.isnan(v)]
+    client = mlf.tracking.MlflowClient()
+    rid = mlf.active_run().info.run_id
+    for i in range(0, len(ms), 900):
+        client.log_batch(rid, metrics=ms[i:i + 900])
 
 
 def _log_curves(mlf, history: list, run_name: str, out_dir: Path) -> None:

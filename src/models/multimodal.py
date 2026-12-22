@@ -20,7 +20,8 @@ class MultimodalModel(nn.Module):
         self.variant, self.mods, d = variant, list(v["modalities"]), cfg_model["d"]
         self.encoders = nn.ModuleDict({m: build_encoder(m, cfg_model["encoders"][m], in_dims[m], d) for m in self.mods})
         self.missing = nn.ParameterDict({m: nn.Parameter(torch.zeros(d)) for m in self.mods})   # jetons appris
-        self.fusion = build_fusion(v["fusion"], self.mods, d, cfg_model["d_h"])
+        self.fusion = build_fusion(v["fusion"], self.mods, d, cfg_model["d_h"],
+                                   cfg_model.get("fusion_params", {}).get(v["fusion"]))
         hc = cfg_model["head"]
         if self.fusion.late:
             self.heads = nn.ModuleDict({m: MLPHead(d, hc["hidden"], hc["dropout"]) for m in self.mods})
