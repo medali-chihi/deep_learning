@@ -61,7 +61,7 @@ stat("Version surveillée / période", "projet7_monitor_period_index", "index de
 ts("Requêtes par seconde", [('sum by (endpoint) (rate(api_requests_total[1m]))', "{{endpoint}}")], 0, 5, unit="reqps")
 ts("Taux d'erreur", [('sum(rate(api_requests_total{status=~"5.."}[1m])) / clamp_min(sum(rate(api_requests_total[1m])), 1e-9)', "5xx"),
                       ('sum(rate(api_requests_total{status=~"4.."}[1m])) / clamp_min(sum(rate(api_requests_total[1m])), 1e-9)', "4xx (entrées invalides)")],
-   8, 5, unit="percentunit", minv=0)
+   8, 5, unit="percentunit", minv=0, maxv=1)
 ts("Latence de /predict", [('histogram_quantile(0.5, sum by (le) (rate(api_request_latency_seconds_bucket{endpoint="/predict"}[1m])))', "p50"),
                            ('histogram_quantile(0.95, sum by (le) (rate(api_request_latency_seconds_bucket{endpoint="/predict"}[1m])))', "p95")],
    16, 5, unit="s")
@@ -72,8 +72,9 @@ ts("Prédictions par mode et par classe", [('sum by (mode, prediction) (rate(api
 
 row("Modèle : dérive et performance (service de monitoring, période par période)", 21)
 for i, t in enumerate(("image", "meteo", "predictions", "manque_image", "performance")):
-    stat(f"Alerte {t.replace('_', ' ')}", f'projet7_drift_alert{{type="{t}"}}', t, i * 24 // 5 if i < 4 else 19, 22,
-         w=5 if i < 4 else 5, mappings=ALERT_MAP)
+    # 5 cases sur 24 colonnes sans chevauchement (Grafana décale vers le bas une case qui en chevauche une autre)
+    stat(f"Alerte {t.replace('_', ' ')}", f'projet7_drift_alert{{type="{t}"}}', t, 5 * i, 22,
+         w=5 if i < 4 else 4, mappings=ALERT_MAP)
 ts("Image : MMD² des embeddings", [("projet7_drift_image_mmd2", "MMD²"),
                                     ('projet7_drift_threshold{statistic="mmd2_image"}', "seuil")],
    0, 26, thresholds=[("seuil", "red")], desc="Seuil : quantile 99 % sur des périodes de la saison de validation")

@@ -273,7 +273,8 @@
             "spanNulls": true
           },
           "unit": "percentunit",
-          "min": 0
+          "min": 0,
+          "max": 1
         },
         "overrides": []
       },
@@ -587,7 +588,7 @@
       "gridPos": {
         "h": 4,
         "w": 5,
-        "x": 4,
+        "x": 5,
         "y": 22
       },
       "options": {
@@ -657,7 +658,7 @@
       "gridPos": {
         "h": 4,
         "w": 5,
-        "x": 9,
+        "x": 10,
         "y": 22
       },
       "options": {
@@ -727,7 +728,7 @@
       "gridPos": {
         "h": 4,
         "w": 5,
-        "x": 14,
+        "x": 15,
         "y": 22
       },
       "options": {
@@ -796,8 +797,8 @@
       "description": "",
       "gridPos": {
         "h": 4,
-        "w": 5,
-        "x": 19,
+        "w": 4,
+        "x": 20,
         "y": 22
       },
       "options": {

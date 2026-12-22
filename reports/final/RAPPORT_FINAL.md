@@ -775,6 +775,16 @@ vieillit ou une correction atmosphérique modifiée. Les labels de retour arrive
      distingue pas une saison sèche d'une panne. En production, nous le recalibrerions sur les premières semaines
      de chaque saison.
 
+**Le même scénario contre la pile Docker.** Nous avons rejoué le flux contre les conteneurs
+(`python -m src.monitoring.scenario --url http://localhost:8000`). C'est alors le service `monitor` qui calcule
+les statistiques, à partir du journal partagé avec l'API. Il trouve les mêmes valeurs par période (écart de
+luminosité −0,31 en P05, −1,34 en P11). Prometheus collecte les jauges et Grafana affiche les alertes image et
+prédictions actives, sans alerte météo, avec une performance réelle intacte (AUC-PR 0,91, rappel 0,86 sur les trois
+dernières périodes étiquetées).
+
+![](figures/grafana.png)
+<p class="caption">Figure 20 — Tableau de bord Grafana après le scénario rejoué contre la pile Docker : en haut le service (requêtes, erreurs, latence, ressources), en bas le modèle (alertes et statistiques de dérive, seuils en tirets, performance réelle). Le service publie la dernière période évaluée : le flux de 12 périodes, envoyé en 30 secondes, apparaît comme un saut.</p>
+
 **Boucle de réentraînement.** L'alerte image déclenche l'étape DVC `t6_retrain` :
 
 1. **nouvelles données** : les échantillons d'entraînement, assombris avec un facteur tiré entre 0,4 et 1, comme les
@@ -904,8 +914,8 @@ autorisation de transfert) et garder un humain dans la décision.
 5. **Dérive simulée.** Le scénario assombrit les images artificiellement et les labels de retour viennent du jeu de
    test. Les seuils d'alerte n'ont pas été validés sur une vraie dérive.
 6. **Déploiement non testé en conditions réelles d'usage** : pas d'utilisateurs, pas d'évaluation par des agronomes.
-   La pile Docker complète n'a pas pu être exécutée sur notre poste faute d'espace disque. L'image de l'API a été
-   construite localement (utilisateur non root vérifié), et la CI construit et teste les images à chaque push.
+   La pile Docker complète tourne sur un poste de développement (les sept services, scénario de dérive rejoué
+   contre elle), mais pas sur un serveur ni sous une charge durable.
 
 ### 9.3 Perspectives
 
