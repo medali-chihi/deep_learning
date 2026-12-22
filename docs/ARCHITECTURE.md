@@ -71,7 +71,7 @@ gardant un rappel ≥ 0,8.
 
 Images : construction multi-étapes, `python:3.9-slim-bookworm`, dépendances figées
 (`docker/requirements-*.txt`), utilisateur non root (uid 10001), `HEALTHCHECK`. L'image API ne contient
-pas PyTorch : ONNX Runtime suffit (environ 600 Mo, contre plus de 2 Go avec PyTorch).
+pas PyTorch : ONNX Runtime suffit (image de 617 Mo ; PyTorch seul pèse plus d'1 Go installé).
 
 **Cible de déploiement.** La pile complète (7 conteneurs, registre persistant, Prometheus, Grafana) vise
 une machine unique : poste de l'équipe ou serveur de l'université. Une offre gratuite d'hébergement

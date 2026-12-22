@@ -18,6 +18,7 @@ Usage   : python -m src.monitoring.retrain [--register]
 import argparse
 import copy
 import json
+import time
 from pathlib import Path
 
 import numpy as np
@@ -144,7 +145,8 @@ def main() -> None:
         pkg = Path("models/t6/challenger")
         build_package(cfg, challenger, ck_c, pkg, out / "package",
                       {"variant": ch["variant"], "seed": ch["seed"],
-                       "origine": f"réentraînement T6 (images assombries {R['darkening_range']})"})
+                       "origine": f"réentraînement T6 (images assombries {R['darkening_range']})",
+                       "trained_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())})
         uri = tracking_uri(cfg)
         reg = register(pkg, T6["registry_name"], "challenger", T6["experiment"], uri,
                        extra_tags={"gain_reference_derivee": f"{gain:.4f}", "promu": str(promote)})

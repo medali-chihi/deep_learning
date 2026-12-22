@@ -123,8 +123,8 @@ stages:
       size: 1983
     - path: src/ingestion/sentinel2.py
       hash: md5
-      md5: 9c5abb437d71eec565ff3d213a88760f
-      size: 12804
+      md5: 11c097a41de35c1fbef8480dbb735c92
+      size: 12363
     params:
       configs/params.yaml:
         period:
@@ -267,8 +267,8 @@ stages:
       size: 785
     - path: src/preprocessing/meteo.py
       hash: md5
-      md5: 9bdd22dd429ba598a3b0772baffe5ce4
-      size: 2192
+      md5: 02d0a31ad50397b002fa1e4f0c670d67
+      size: 2702
     params:
       configs/params.yaml:
         preprocessing.meteo_max_interp_days: 3
@@ -291,8 +291,8 @@ stages:
       nfiles: 1053
     - path: src/preprocessing/sentinel2.py
       hash: md5
-      md5: ed00a4ec8fcae42666a90c7234206290
-      size: 3722
+      md5: 94fe4ab9aa73e9877937d18f10a5faf4
+      size: 4822
     params:
       configs/params.yaml:
         preprocessing.clip_reflectance:
@@ -330,8 +330,8 @@ stages:
       nfiles: 721
     - path: src/alignment/build_samples.py
       hash: md5
-      md5: 339af7d7e19a3b65b78d2bb11c6e5f74
-      size: 7800
+      md5: bf3f4dece74676e681d5eb4c8e241055
+      size: 8137
     params:
       configs/params.yaml:
         alignment:
@@ -2273,8 +2273,8 @@ stages:
       nfiles: 4
     - path: src/data
       hash: md5
-      md5: 1c7a3d9d34e1f180076355a6f5038ccf.dir
-      size: 15624
+      md5: 01e368c5a9ef7c90aff505753cb2fc70.dir
+      size: 15114
       nfiles: 6
     - path: src/models
       hash: md5
@@ -2522,8 +2522,8 @@ stages:
       nfiles: 4
     - path: src/data
       hash: md5
-      md5: 1c7a3d9d34e1f180076355a6f5038ccf.dir
-      size: 15624
+      md5: 01e368c5a9ef7c90aff505753cb2fc70.dir
+      size: 15114
       nfiles: 6
     - path: src/models
       hash: md5
@@ -2775,8 +2775,8 @@ stages:
       size: 742
     - path: src/data
       hash: md5
-      md5: 1c7a3d9d34e1f180076355a6f5038ccf.dir
-      size: 15624
+      md5: 01e368c5a9ef7c90aff505753cb2fc70.dir
+      size: 15114
       nfiles: 6
     - path: src/models
       hash: md5
@@ -2906,8 +2906,8 @@ stages:
       size: 742
     - path: src/data
       hash: md5
-      md5: 1c7a3d9d34e1f180076355a6f5038ccf.dir
-      size: 15624
+      md5: 01e368c5a9ef7c90aff505753cb2fc70.dir
+      size: 15114
       nfiles: 6
     - path: src/models
       hash: md5
@@ -3037,8 +3037,8 @@ stages:
       size: 742
     - path: src/data
       hash: md5
-      md5: 1c7a3d9d34e1f180076355a6f5038ccf.dir
-      size: 15624
+      md5: 01e368c5a9ef7c90aff505753cb2fc70.dir
+      size: 15114
       nfiles: 6
     - path: src/models
       hash: md5
@@ -3168,8 +3168,8 @@ stages:
       size: 742
     - path: src/data
       hash: md5
-      md5: 1c7a3d9d34e1f180076355a6f5038ccf.dir
-      size: 15624
+      md5: 01e368c5a9ef7c90aff505753cb2fc70.dir
+      size: 15114
       nfiles: 6
     - path: src/models
       hash: md5
@@ -3299,8 +3299,8 @@ stages:
       size: 742
     - path: src/data
       hash: md5
-      md5: 1c7a3d9d34e1f180076355a6f5038ccf.dir
-      size: 15624
+      md5: 01e368c5a9ef7c90aff505753cb2fc70.dir
+      size: 15114
       nfiles: 6
     - path: src/models
       hash: md5
@@ -3430,8 +3430,8 @@ stages:
       size: 751
     - path: src/data
       hash: md5
-      md5: 1c7a3d9d34e1f180076355a6f5038ccf.dir
-      size: 15624
+      md5: 01e368c5a9ef7c90aff505753cb2fc70.dir
+      size: 15114
       nfiles: 6
     - path: src/models
       hash: md5
@@ -3561,8 +3561,8 @@ stages:
       size: 751
     - path: src/data
       hash: md5
-      md5: 1c7a3d9d34e1f180076355a6f5038ccf.dir
-      size: 15624
+      md5: 01e368c5a9ef7c90aff505753cb2fc70.dir
+      size: 15114
       nfiles: 6
     - path: src/models
       hash: md5
@@ -3692,8 +3692,8 @@ stages:
       size: 751
     - path: src/data
       hash: md5
-      md5: 1c7a3d9d34e1f180076355a6f5038ccf.dir
-      size: 15624
+      md5: 01e368c5a9ef7c90aff505753cb2fc70.dir
+      size: 15114
       nfiles: 6
     - path: src/models
       hash: md5
@@ -3823,8 +3823,8 @@ stages:
       size: 751
     - path: src/data
       hash: md5
-      md5: 1c7a3d9d34e1f180076355a6f5038ccf.dir
-      size: 15624
+      md5: 01e368c5a9ef7c90aff505753cb2fc70.dir
+      size: 15114
       nfiles: 6
     - path: src/models
       hash: md5
@@ -3954,8 +3954,8 @@ stages:
       size: 751
     - path: src/data
       hash: md5
-      md5: 1c7a3d9d34e1f180076355a6f5038ccf.dir
-      size: 15624
+      md5: 01e368c5a9ef7c90aff505753cb2fc70.dir
+      size: 15114
       nfiles: 6
     - path: src/models
       hash: md5
@@ -4088,8 +4088,8 @@ stages:
       size: 85049
     - path: src/data
       hash: md5
-      md5: 1c7a3d9d34e1f180076355a6f5038ccf.dir
-      size: 15624
+      md5: 01e368c5a9ef7c90aff505753cb2fc70.dir
+      size: 15114
       nfiles: 6
     - path: src/models
       hash: md5
@@ -4348,8 +4348,8 @@ stages:
       size: 85049
     - path: src/data
       hash: md5
-      md5: 1c7a3d9d34e1f180076355a6f5038ccf.dir
-      size: 15624
+      md5: 01e368c5a9ef7c90aff505753cb2fc70.dir
+      size: 15114
       nfiles: 6
     - path: src/models
       hash: md5
@@ -4608,8 +4608,8 @@ stages:
       size: 85049
     - path: src/data
       hash: md5
-      md5: 1c7a3d9d34e1f180076355a6f5038ccf.dir
-      size: 15624
+      md5: 01e368c5a9ef7c90aff505753cb2fc70.dir
+      size: 15114
       nfiles: 6
     - path: src/models
       hash: md5
@@ -4873,8 +4873,8 @@ stages:
       size: 912
     - path: src/data
       hash: md5
-      md5: 1c7a3d9d34e1f180076355a6f5038ccf.dir
-      size: 15624
+      md5: 01e368c5a9ef7c90aff505753cb2fc70.dir
+      size: 15114
       nfiles: 6
     - path: src/models
       hash: md5
@@ -5012,8 +5012,8 @@ stages:
       size: 912
     - path: src/data
       hash: md5
-      md5: 1c7a3d9d34e1f180076355a6f5038ccf.dir
-      size: 15624
+      md5: 01e368c5a9ef7c90aff505753cb2fc70.dir
+      size: 15114
       nfiles: 6
     - path: src/models
       hash: md5
@@ -5151,8 +5151,8 @@ stages:
       size: 912
     - path: src/data
       hash: md5
-      md5: 1c7a3d9d34e1f180076355a6f5038ccf.dir
-      size: 15624
+      md5: 01e368c5a9ef7c90aff505753cb2fc70.dir
+      size: 15114
       nfiles: 6
     - path: src/models
       hash: md5
@@ -5290,8 +5290,8 @@ stages:
       size: 912
     - path: src/data
       hash: md5
-      md5: 1c7a3d9d34e1f180076355a6f5038ccf.dir
-      size: 15624
+      md5: 01e368c5a9ef7c90aff505753cb2fc70.dir
+      size: 15114
       nfiles: 6
     - path: src/models
       hash: md5
@@ -5429,8 +5429,8 @@ stages:
       size: 912
     - path: src/data
       hash: md5
-      md5: 1c7a3d9d34e1f180076355a6f5038ccf.dir
-      size: 15624
+      md5: 01e368c5a9ef7c90aff505753cb2fc70.dir
+      size: 15114
       nfiles: 6
     - path: src/models
       hash: md5
@@ -5568,8 +5568,8 @@ stages:
       size: 1420
     - path: src/data
       hash: md5
-      md5: 1c7a3d9d34e1f180076355a6f5038ccf.dir
-      size: 15624
+      md5: 01e368c5a9ef7c90aff505753cb2fc70.dir
+      size: 15114
       nfiles: 6
     - path: src/models
       hash: md5
@@ -5707,8 +5707,8 @@ stages:
       size: 1420
     - path: src/data
       hash: md5
-      md5: 1c7a3d9d34e1f180076355a6f5038ccf.dir
-      size: 15624
+      md5: 01e368c5a9ef7c90aff505753cb2fc70.dir
+      size: 15114
       nfiles: 6
     - path: src/models
       hash: md5
@@ -5846,8 +5846,8 @@ stages:
       size: 1420
     - path: src/data
       hash: md5
-      md5: 1c7a3d9d34e1f180076355a6f5038ccf.dir
-      size: 15624
+      md5: 01e368c5a9ef7c90aff505753cb2fc70.dir
+      size: 15114
       nfiles: 6
     - path: src/models
       hash: md5
@@ -5985,8 +5985,8 @@ stages:
       size: 1420
     - path: src/data
       hash: md5
-      md5: 1c7a3d9d34e1f180076355a6f5038ccf.dir
-      size: 15624
+      md5: 01e368c5a9ef7c90aff505753cb2fc70.dir
+      size: 15114
       nfiles: 6
     - path: src/models
       hash: md5
@@ -6124,8 +6124,8 @@ stages:
       size: 1420
     - path: src/data
       hash: md5
-      md5: 1c7a3d9d34e1f180076355a6f5038ccf.dir
-      size: 15624
+      md5: 01e368c5a9ef7c90aff505753cb2fc70.dir
+      size: 15114
       nfiles: 6
     - path: src/models
       hash: md5
@@ -6263,8 +6263,8 @@ stages:
       size: 1418
     - path: src/data
       hash: md5
-      md5: 1c7a3d9d34e1f180076355a6f5038ccf.dir
-      size: 15624
+      md5: 01e368c5a9ef7c90aff505753cb2fc70.dir
+      size: 15114
       nfiles: 6
     - path: src/models
       hash: md5
@@ -6402,8 +6402,8 @@ stages:
       size: 1418
     - path: src/data
       hash: md5
-      md5: 1c7a3d9d34e1f180076355a6f5038ccf.dir
-      size: 15624
+      md5: 01e368c5a9ef7c90aff505753cb2fc70.dir
+      size: 15114
       nfiles: 6
     - path: src/models
       hash: md5
@@ -6541,8 +6541,8 @@ stages:
       size: 1418
     - path: src/data
       hash: md5
-      md5: 1c7a3d9d34e1f180076355a6f5038ccf.dir
-      size: 15624
+      md5: 01e368c5a9ef7c90aff505753cb2fc70.dir
+      size: 15114
       nfiles: 6
     - path: src/models
       hash: md5
@@ -6680,8 +6680,8 @@ stages:
       size: 1418
     - path: src/data
       hash: md5
-      md5: 1c7a3d9d34e1f180076355a6f5038ccf.dir
-      size: 15624
+      md5: 01e368c5a9ef7c90aff505753cb2fc70.dir
+      size: 15114
       nfiles: 6
     - path: src/models
       hash: md5
@@ -6819,8 +6819,8 @@ stages:
       size: 1418
     - path: src/data
       hash: md5
-      md5: 1c7a3d9d34e1f180076355a6f5038ccf.dir
-      size: 15624
+      md5: 01e368c5a9ef7c90aff505753cb2fc70.dir
+      size: 15114
       nfiles: 6
     - path: src/models
       hash: md5
@@ -6956,8 +6956,8 @@ stages:
       nfiles: 50
     - path: src/data
       hash: md5
-      md5: 1c7a3d9d34e1f180076355a6f5038ccf.dir
-      size: 15624
+      md5: 01e368c5a9ef7c90aff505753cb2fc70.dir
+      size: 15114
       nfiles: 6
     - path: src/models
       hash: md5
@@ -7100,8 +7100,8 @@ stages:
       nfiles: 50
     - path: src/data
       hash: md5
-      md5: 1c7a3d9d34e1f180076355a6f5038ccf.dir
-      size: 15624
+      md5: 01e368c5a9ef7c90aff505753cb2fc70.dir
+      size: 15114
       nfiles: 6
     - path: src/models
       hash: md5
@@ -7244,8 +7244,8 @@ stages:
       nfiles: 50
     - path: src/data
       hash: md5
-      md5: 1c7a3d9d34e1f180076355a6f5038ccf.dir
-      size: 15624
+      md5: 01e368c5a9ef7c90aff505753cb2fc70.dir
+      size: 15114
       nfiles: 6
     - path: src/models
       hash: md5
@@ -7388,8 +7388,8 @@ stages:
       nfiles: 50
     - path: src/data
       hash: md5
-      md5: 1c7a3d9d34e1f180076355a6f5038ccf.dir
-      size: 15624
+      md5: 01e368c5a9ef7c90aff505753cb2fc70.dir
+      size: 15114
       nfiles: 6
     - path: src/models
       hash: md5
@@ -7532,8 +7532,8 @@ stages:
       nfiles: 50
     - path: src/data
       hash: md5
-      md5: 1c7a3d9d34e1f180076355a6f5038ccf.dir
-      size: 15624
+      md5: 01e368c5a9ef7c90aff505753cb2fc70.dir
+      size: 15114
       nfiles: 6
     - path: src/models
       hash: md5
@@ -7676,8 +7676,8 @@ stages:
       nfiles: 157
     - path: src/data
       hash: md5
-      md5: 1c7a3d9d34e1f180076355a6f5038ccf.dir
-      size: 15624
+      md5: 01e368c5a9ef7c90aff505753cb2fc70.dir
+      size: 15114
       nfiles: 6
     - path: src/models
       hash: md5
@@ -7845,8 +7845,8 @@ stages:
       nfiles: 157
     - path: src/data
       hash: md5
-      md5: 1c7a3d9d34e1f180076355a6f5038ccf.dir
-      size: 15624
+      md5: 01e368c5a9ef7c90aff505753cb2fc70.dir
+      size: 15114
       nfiles: 6
     - path: src/models
       hash: md5
@@ -8014,8 +8014,8 @@ stages:
       nfiles: 157
     - path: src/data
       hash: md5
-      md5: 1c7a3d9d34e1f180076355a6f5038ccf.dir
-      size: 15624
+      md5: 01e368c5a9ef7c90aff505753cb2fc70.dir
+      size: 15114
       nfiles: 6
     - path: src/models
       hash: md5
@@ -8183,8 +8183,8 @@ stages:
       nfiles: 157
     - path: src/data
       hash: md5
-      md5: 1c7a3d9d34e1f180076355a6f5038ccf.dir
-      size: 15624
+      md5: 01e368c5a9ef7c90aff505753cb2fc70.dir
+      size: 15114
       nfiles: 6
     - path: src/models
       hash: md5
@@ -8352,8 +8352,8 @@ stages:
       nfiles: 157
     - path: src/data
       hash: md5
-      md5: 1c7a3d9d34e1f180076355a6f5038ccf.dir
-      size: 15624
+      md5: 01e368c5a9ef7c90aff505753cb2fc70.dir
+      size: 15114
       nfiles: 6
     - path: src/models
       hash: md5
@@ -8521,8 +8521,8 @@ stages:
       nfiles: 157
     - path: src/data
       hash: md5
-      md5: 1c7a3d9d34e1f180076355a6f5038ccf.dir
-      size: 15624
+      md5: 01e368c5a9ef7c90aff505753cb2fc70.dir
+      size: 15114
       nfiles: 6
     - path: src/models
       hash: md5
@@ -8690,8 +8690,8 @@ stages:
       nfiles: 157
     - path: src/data
       hash: md5
-      md5: 1c7a3d9d34e1f180076355a6f5038ccf.dir
-      size: 15624
+      md5: 01e368c5a9ef7c90aff505753cb2fc70.dir
+      size: 15114
       nfiles: 6
     - path: src/models
       hash: md5
@@ -8859,8 +8859,8 @@ stages:
       nfiles: 157
     - path: src/data
       hash: md5
-      md5: 1c7a3d9d34e1f180076355a6f5038ccf.dir
-      size: 15624
+      md5: 01e368c5a9ef7c90aff505753cb2fc70.dir
+      size: 15114
       nfiles: 6
     - path: src/models
       hash: md5
@@ -9028,8 +9028,8 @@ stages:
       nfiles: 157
     - path: src/data
       hash: md5
-      md5: 1c7a3d9d34e1f180076355a6f5038ccf.dir
-      size: 15624
+      md5: 01e368c5a9ef7c90aff505753cb2fc70.dir
+      size: 15114
       nfiles: 6
     - path: src/models
       hash: md5
@@ -9197,8 +9197,8 @@ stages:
       nfiles: 157
     - path: src/data
       hash: md5
-      md5: 1c7a3d9d34e1f180076355a6f5038ccf.dir
-      size: 15624
+      md5: 01e368c5a9ef7c90aff505753cb2fc70.dir
+      size: 15114
       nfiles: 6
     - path: src/models
       hash: md5
@@ -9366,8 +9366,8 @@ stages:
       nfiles: 157
     - path: src/data
       hash: md5
-      md5: 1c7a3d9d34e1f180076355a6f5038ccf.dir
-      size: 15624
+      md5: 01e368c5a9ef7c90aff505753cb2fc70.dir
+      size: 15114
       nfiles: 6
     - path: src/models
       hash: md5
@@ -9535,8 +9535,8 @@ stages:
       nfiles: 157
     - path: src/data
       hash: md5
-      md5: 1c7a3d9d34e1f180076355a6f5038ccf.dir
-      size: 15624
+      md5: 01e368c5a9ef7c90aff505753cb2fc70.dir
+      size: 15114
       nfiles: 6
     - path: src/models
       hash: md5
@@ -9699,8 +9699,8 @@ stages:
       nfiles: 157
     - path: src/data
       hash: md5
-      md5: 1c7a3d9d34e1f180076355a6f5038ccf.dir
-      size: 15624
+      md5: 01e368c5a9ef7c90aff505753cb2fc70.dir
+      size: 15114
       nfiles: 6
     - path: src/models
       hash: md5
@@ -9836,8 +9836,8 @@ stages:
       nfiles: 157
     - path: src/data
       hash: md5
-      md5: 1c7a3d9d34e1f180076355a6f5038ccf.dir
-      size: 15624
+      md5: 01e368c5a9ef7c90aff505753cb2fc70.dir
+      size: 15114
       nfiles: 6
     - path: src/models
       hash: md5
@@ -9971,8 +9971,8 @@ stages:
       size: 1418
     - path: src/data
       hash: md5
-      md5: 1c7a3d9d34e1f180076355a6f5038ccf.dir
-      size: 15624
+      md5: 01e368c5a9ef7c90aff505753cb2fc70.dir
+      size: 15114
       nfiles: 6
     - path: src/models
       hash: md5
@@ -10223,3 +10223,285 @@ stages:
       md5: c012b58c0a272a3d8f96bfe028d5cf5f.dir
       size: 9515
       nfiles: 3
+  t6_package:
+    cmd: python -m src.serving.export --config configs/params.yaml
+    deps:
+    - path: data/processed/splits
+      hash: md5
+      md5: 187e3572d4e65c2c2c24f70a29d84521.dir
+      size: 147407
+      nfiles: 4
+    - path: models/t5
+      hash: md5
+      md5: 873b9e85b8dd5907088729c8127b71eb.dir
+      size: 10798390
+      nfiles: 26
+    - path: reports/t5/MODEL_CARD.md
+      hash: md5
+      md5: b4a26309271315c497ccc53760c2daa6
+      size: 3866
+    - path: reports/t5/eval/per_seed.csv
+      hash: md5
+      md5: 4df71d73c30400879ca3b9f7d8c1c93c
+      size: 6290
+    - path: src/alignment/build_samples.py
+      hash: md5
+      md5: bf3f4dece74676e681d5eb4c8e241055
+      size: 8137
+    - path: src/preprocessing
+      hash: md5
+      md5: 9e57a45792d3b94a7fe1a550bbd7acdf.dir
+      size: 19512
+      nfiles: 8
+    - path: src/serving/export.py
+      hash: md5
+      md5: c62d35c9a50425811ad8e000f3f33096
+      size: 21062
+    - path: src/serving/features.py
+      hash: md5
+      md5: 85f64701bee3b6a94f5ec05a5ae36ed0
+      size: 5439
+    params:
+      configs/params.yaml:
+        alignment:
+          window_days: 30
+          image_bands_exclude:
+          - nir08
+          - swir16
+          image_extra_channels:
+          - ndvi
+          label:
+            rain_var: PRECTOTCORR
+            rain_threshold_mm: 50
+            ndmi_threshold_mode: monthly_percentile
+            ndmi_percentile: 40
+            ndmi_threshold_fixed: 0.1
+        preprocessing:
+          clip_reflectance:
+          - 0.0
+          - 1.0
+          meteo_max_interp_days: 3
+        sentinel2:
+          stac_url: https://earth-search.aws.element84.com/v1
+          collection: sentinel-2-l2a
+          bands:
+          - blue
+          - green
+          - red
+          - rededge1
+          - rededge2
+          - rededge3
+          - nir
+          - nir08
+          - swir16
+          - swir22
+          scl_asset: scl
+          patch_size_px: 64
+          resampling: nearest
+          season_months:
+          - 11
+          - 12
+          - 1
+          - 2
+          - 3
+          - 4
+          - 5
+          max_scene_cloud_pct: 60
+          max_patch_cloud_frac: 0.3
+          max_patch_nodata_frac: 0.05
+          scl_cloud_classes:
+          - 3
+          - 8
+          - 9
+          - 10
+          - 11
+          scl_nodata_classes:
+          - 0
+          - 1
+          max_scenes_per_site: 60
+          reflectance:
+            scale: 0.0001
+            offset: 0.0
+          page_limit: 200
+          timeout_s: 120
+          retries: 3
+          n_threads: 6
+          gdal_env:
+            AWS_NO_SIGN_REQUEST: YES
+            GDAL_DISABLE_READDIR_ON_OPEN: EMPTY_DIR
+            CPL_VSIL_CURL_ALLOWED_EXTENSIONS: .tif
+            GDAL_HTTP_MAX_RETRY: '3'
+            GDAL_HTTP_RETRY_DELAY: '2'
+        t6.champion:
+          variant: concat
+          seed: 42
+        t6.fallback:
+          variant: meteo_only
+          seed: best_val
+        t6.monitoring.alpha_calibration: 0.01
+        t6.monitoring.calibration_periods: 300
+        t6.monitoring.period_size: 40
+        t6.non_regression_atol: 0.0001
+        t6.threshold:
+          policy: recall_target
+          recall_target: 0.8
+    outs:
+    - path: models/t6/package
+      hash: md5
+      md5: 4a3de68195608db3fc0b591ca18378e7.dir
+      size: 803154
+      nfiles: 4
+    - path: reports/t6/package
+      hash: md5
+      md5: eff743d3ccc4a498785c292b2ffbfdc4.dir
+      size: 10232
+      nfiles: 3
+  t6_register:
+    cmd: python -m src.serving.registry register --config configs/params.yaml 
+      --package models/t6/package --out reports/t6/registry.json
+    deps:
+    - path: models/t6/package
+      hash: md5
+      md5: 4a3de68195608db3fc0b591ca18378e7.dir
+      size: 803154
+      nfiles: 4
+    - path: src/serving/registry.py
+      hash: md5
+      md5: 06efce8008a138ea92f43b60ca1f012d
+      size: 8287
+    outs:
+    - path: reports/t6/registry.json
+      hash: md5
+      md5: 8da439d503bbd488eedec2b1c03b57cf
+      size: 133
+  t6_load:
+    cmd: python -m src.monitoring.load_test --config configs/params.yaml
+    deps:
+    - path: reports/t6/registry.json
+      hash: md5
+      md5: 8da439d503bbd488eedec2b1c03b57cf
+      size: 133
+    - path: src/monitoring/load_test.py
+      hash: md5
+      md5: 8ee182935129e698497054a5f73479eb
+      size: 4824
+    - path: src/serving
+      hash: md5
+      md5: fd9b322e808bee828c36514300aca252.dir
+      size: 136288
+      nfiles: 16
+    outs:
+    - path: reports/t6/load
+      hash: md5
+      md5: deb9223fc9bf6ac68dbcb8e209118b6a.dir
+      size: 871052
+      nfiles: 3
+  t6_scenario:
+    cmd: python -m src.monitoring.scenario --config configs/params.yaml
+    deps:
+    - path: reports/t6/registry.json
+      hash: md5
+      md5: 8da439d503bbd488eedec2b1c03b57cf
+      size: 133
+    - path: src/monitoring/drift.py
+      hash: md5
+      md5: 298eaa8fcfd4beec815c3bcea00640a6
+      size: 13213
+    - path: src/monitoring/scenario.py
+      hash: md5
+      md5: f408d04ebe189f3ca63535909cc716d8
+      size: 6745
+    - path: src/monitoring/stream.py
+      hash: md5
+      md5: 90a47ae2f7dce72ac001d2cfbe36e567
+      size: 2749
+    - path: src/serving
+      hash: md5
+      md5: fd9b322e808bee828c36514300aca252.dir
+      size: 136288
+      nfiles: 16
+    params:
+      configs/params.yaml:
+        t6.monitoring:
+          period_size: 40
+          min_period_size: 20
+          n_permutations: 200
+          calibration_periods: 300
+          alpha_calibration: 0.01
+          consecutive: 2
+          missing_image_alert: 0.5
+          recall_alert: 0.5
+          min_labels_pos: 5
+          perf_window: 3
+          interval_s: 15
+        t6.scenario:
+          seed: 0
+          n_periods: 12
+          per_period: 40
+          drift_start: 4
+          darkening_step: 0.08
+          darkening_floor: 0.4
+          label_delay: 1
+    outs:
+    - path: reports/t6/scenario
+      hash: md5
+      md5: 73b813bfa159386696f8d79e3a81787e.dir
+      size: 732880
+      nfiles: 6
+  t6_retrain:
+    cmd: python -m src.monitoring.retrain --config configs/params.yaml 
+      --register --trigger reports/t6/scenario/scenario.json
+    deps:
+    - path: data/processed/splits
+      hash: md5
+      md5: 187e3572d4e65c2c2c24f70a29d84521.dir
+      size: 147407
+      nfiles: 4
+    - path: models/t5
+      hash: md5
+      md5: 873b9e85b8dd5907088729c8127b71eb.dir
+      size: 10798390
+      nfiles: 26
+    - path: reports/t6/scenario/scenario.json
+      hash: md5
+      md5: 6f31eedb31e94cb31d22815a11f9a32f
+      size: 664
+    - path: src/monitoring/retrain.py
+      hash: md5
+      md5: 3dfa7bb918bb68888d5d6550ca5e35fe
+      size: 9996
+    - path: src/serving/export.py
+      hash: md5
+      md5: c62d35c9a50425811ad8e000f3f33096
+      size: 21062
+    - path: src/serving/registry.py
+      hash: md5
+      md5: 06efce8008a138ea92f43b60ca1f012d
+      size: 8287
+    params:
+      configs/params.yaml:
+        t6.retrain:
+          seed: 42
+          darkening_range:
+          - 0.4
+          - 1.0
+          epochs: 15
+          lr: 0.0003
+          reference_darkening: 0.6
+          min_gain_drift: 0.02
+          max_loss_clean: 0.02
+    outs:
+    - path: models/t6/challenger
+      hash: md5
+      md5: db486269809579ee4051c743ef9fca5b.dir
+      size: 802925
+      nfiles: 4
+    - path: models/t6/challenger.pt
+      hash: md5
+      md5: 72badec2ae57091e10b5d7590b7e8847
+      size: 562037
+    - path: reports/t6/retrain
+      hash: md5
+      md5: 3cc2452b40a67b9ff2c06428f6759303.dir
+      size: 12361
+      nfiles: 5

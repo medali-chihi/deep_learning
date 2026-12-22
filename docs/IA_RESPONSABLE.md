@@ -2,7 +2,7 @@
 
 Système : classification du stress hydrique (0/1) de parcelles de blé du nord-ouest tunisien, à partir
 d'un patch Sentinel-2 et de 30 jours de météo NASA POWER. Le modèle servi est le registre MLflow
-`projet7-stress-hydrique`, alias `champion` (fiche : `reports/t6/MODEL_CARD.md`).
+`projet7-stress-hydrique`, alias `champion` (fiche : `reports/t6/package/MODEL_CARD.md`).
 
 ## 1. Usage prévu et usages abusifs
 

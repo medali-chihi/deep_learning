@@ -27,3 +27,4 @@ reports/t5/RAPPORT_T5.html
 reports/t6/scenario/predictions.jsonl
 reports/t6/load/predictions_charge.jsonl
 .cache/
+reports/final/RAPPORT_FINAL.html

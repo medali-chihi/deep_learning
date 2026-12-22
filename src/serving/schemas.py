@@ -93,6 +93,7 @@ class ModelInfo(BaseModel):
     alias: str
     run_id: Optional[str]
     registered_at: Optional[str]
+    trained_at: Optional[str]
     packaged_at: str
     git_commit: str
     data_version: dict

@@ -287,6 +287,29 @@ def test_evaluate_raises_alert_after_consecutive_drifted_periods(tmp_path):
     assert per["alerte_image"].tolist() == [False, False, False, False, True, True]   # 2 périodes consécutives
 
 
+def test_delayed_labels_reach_the_performance_monitor(tmp_path):
+    """Le journal mêle prédictions et retours (/feedback) : les labels doivent être rattachés aux prédictions."""
+    from src.monitoring.drift import load_log
+    ref = Reference(synthetic_package(tmp_path / "pkg") / "reference.npz")
+    rng, lines = np.random.default_rng(1), []
+    for k in range(3):
+        for i in range(30):
+            rid, y = f"{k:02d}{i:030d}", int(i % 3 == 0)
+            lines.append({"ts": k * 100 + i, "type": "prediction", "request_id": rid, "period": f"P{k:02d}",
+                          "model_version": "m:1", "mode": "fusion", "missing": [], "prob": 0.9 if y else 0.1,
+                          "prediction": "stress" if y else "pas_de_stress",
+                          "emb_image": rng.normal(size=64).tolist(), "channel_means": rng.normal(size=9).tolist(),
+                          "meteo_means": rng.normal(size=9).tolist()})
+            lines.append({"ts": k * 100 + i + 0.5, "type": "feedback", "request_id": rid, "label": y})
+    log = tmp_path / "log.jsonl"
+    log.write_text("".join(json.dumps(r) + "\n" for r in lines), encoding="utf-8")
+    pred, fb = load_log(log)
+    assert len(fb) == 90 and pred["label"].notna().all()
+    per = evaluate(pred, ref, {**BASE["t6"]["monitoring"], "min_period_size": 20}, FEATS)
+    assert per["n_etiquettes"].tolist() == [30, 30, 30]
+    assert per["rappel"].iloc[-1] == 1.0 and per["auprc"].iloc[-1] == 1.0
+
+
 def test_darkened_dataset_is_the_training_pipeline_at_factor_one(processed):
     base, dark = MultimodalDataset(processed, "test"), DarkenedDataset(processed, "test", factor=1.0)
     for i in range(4):

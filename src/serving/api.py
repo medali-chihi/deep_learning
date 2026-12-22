@@ -47,7 +47,7 @@ from src.serving.schemas import (
 )
 
 log = get_logger("serving.api")
-REPO_CARD = "https://github.com/medali-chihi/deep_learning/blob/main/reports/t6/MODEL_CARD.md"
+REPO_CARD = "https://github.com/medali-chihi/deep_learning/blob/main/reports/t6/package/MODEL_CARD.md"
 
 
 class Settings:
@@ -343,7 +343,8 @@ def create_app(settings: Settings = None) -> FastAPI:
         return ModelInfo(name=f.name, version=f.version, alias=f.alias, run_id=f.run_id,
                          registered_at=(dt.datetime.utcfromtimestamp(f.created / 1000).isoformat() + "Z"
                                         if f.created else None),
-                         packaged_at=c["created_utc"], git_commit=c["git_commit"], data_version=c["data_version"],
+                         trained_at=c["champion"].get("trained_at"), packaged_at=c["created_utc"],
+                         git_commit=c["git_commit"], data_version=c["data_version"],
                          champion=c["champion"], fallback=c["fallback"], threshold_policy=c["threshold_policy"],
                          modes=c["routes"], model_card="/model-card", model_card_repo=REPO_CARD)
 

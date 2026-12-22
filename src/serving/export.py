@@ -149,9 +149,26 @@ def main(config_path: str) -> None:
     cfg = load_config(config_path)
     T6 = cfg["t6"]
     ch = T6["champion"]
-    fusion, ck_f = load_model(final_path(cfg, ch["variant"], ch["seed"]))
+    ckpt = final_path(cfg, ch["variant"], ch["seed"])
+    fusion, ck_f = load_model(ckpt)
     build_package(cfg, fusion, ck_f, Path(T6["package_dir"]), Path(T6["out_dir"]) / "package",
-                  {"variant": ch["variant"], "seed": ch["seed"], "origine": "T5 (modèle final)"})
+                  {"variant": ch["variant"], "seed": ch["seed"], "origine": "T5 (modèle final)",
+                   "trained_at": trained_at(cfg, ck_f.get("mlflow_run_id"), ckpt)})
+
+
+def trained_at(cfg: dict, run_id, checkpoint) -> str:
+    """Date de fin d'entraînement : run MLflow de T5 si disponible, sinon date du point de contrôle."""
+    try:
+        import mlflow
+
+        from src.serving.registry import tracking_uri
+        mlflow.set_tracking_uri(tracking_uri(cfg))
+        ms = mlflow.get_run(run_id).info.end_time
+        if ms:
+            return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(ms / 1000))
+    except Exception:  # noqa: BLE001 — base MLflow absente (CI) : repli sur le fichier
+        pass
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(Path(checkpoint).stat().st_mtime))
 
 
 def build_package(cfg: dict, fusion, ck_f: dict, pkg: Path, rep: Path, source: dict, data: dict = None) -> dict:

@@ -1,0 +1,50 @@
+{
+  "url": "local (uvicorn, 1 processus)",
+  "resultats": [
+    {
+      "concurrence": 1,
+      "requetes": 300,
+      "erreurs": 0,
+      "debit_req_s": 23.6,
+      "latence_client_ms": {
+        "p50": 39.2,
+        "p95": 59.0,
+        "max": 65.6
+      },
+      "latence_serveur_ms": {
+        "p50": 30.0,
+        "p95": 32.5
+      }
+    },
+    {
+      "concurrence": 4,
+      "requetes": 300,
+      "erreurs": 0,
+      "debit_req_s": 28.2,
+      "latence_client_ms": {
+        "p50": 139.5,
+        "p95": 152.4,
+        "max": 232.6
+      },
+      "latence_serveur_ms": {
+        "p50": 29.2,
+        "p95": 32.3
+      }
+    },
+    {
+      "concurrence": 8,
+      "requetes": 300,
+      "erreurs": 0,
+      "debit_req_s": 28.4,
+      "latence_client_ms": {
+        "p50": 281.4,
+        "p95": 299.8,
+        "max": 349.9
+      },
+      "latence_serveur_ms": {
+        "p50": 29.5,
+        "p95": 32.4
+      }
+    }
+  ]
+}

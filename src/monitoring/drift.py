@@ -92,7 +92,7 @@ def load_log(path) -> tuple:
     df = pd.DataFrame(rows)
     if df.empty:
         return df, df
-    pred = df[df["type"] == "prediction"].copy()
+    pred = df[df["type"] == "prediction"].drop(columns=["label"], errors="ignore").copy()   # label : feedback
     fb = df[df["type"] == "feedback"][["request_id", "label"]] if "label" in df else pd.DataFrame(
         columns=["request_id", "label"])
     pred = pred.merge(fb.drop_duplicates("request_id", keep="last"), on="request_id", how="left")

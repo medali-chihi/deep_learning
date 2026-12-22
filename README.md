@@ -90,7 +90,7 @@ mlflow ui --backend-store-uri sqlite:///mlflow.db   # expériences projet7-t5-* 
 Étapes `t6_*` de `dvc.yaml`, paramètres `t6` de `configs/params.yaml`, code dans `src/serving/` (API) et
 `src/monitoring/` (dérive, scénario, réentraînement), résultats dans `reports/t6/`.
 Architecture détaillée : [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) ; risques et données personnelles :
-[docs/IA_RESPONSABLE.md](docs/IA_RESPONSABLE.md) ; fiche modèle : [reports/t6/MODEL_CARD.md](reports/t6/MODEL_CARD.md).
+[docs/IA_RESPONSABLE.md](docs/IA_RESPONSABLE.md) ; fiche modèle : [reports/t6/package/MODEL_CARD.md](reports/t6/package/MODEL_CARD.md).
 
 ### Lancer le service complet
 
