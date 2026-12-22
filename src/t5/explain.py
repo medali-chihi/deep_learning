@@ -323,7 +323,7 @@ def _plots(sh, em, fid, san, imp, perm, channels, feats, out) -> None:
     fig, axes = plt.subplots(1, 3, figsize=(13, 3.6))
     agg = sh.groupby(["variant", "y"])[["phi_image", "phi_meteo", "interaction"]].apply(lambda d: d.abs().mean())
     for ax, v in zip(axes, MULTI):
-        a = agg.loc[v]
+        a = agg.loc[v].reindex([0, 1])      # classe absente (test réduit de la CI) : barres vides, pas d'erreur
         x = np.arange(3)
         ax.bar(x - 0.2, a.loc[0], 0.4, label="non-stress")
         ax.bar(x + 0.2, a.loc[1], 0.4, label="stress")

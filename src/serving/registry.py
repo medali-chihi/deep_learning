@@ -14,6 +14,7 @@ Le registre est celui de MLFLOW_TRACKING_URI (serveur MLflow du docker compose),
 """
 import argparse
 import json
+import math
 import os
 from dataclasses import dataclass
 from pathlib import Path
@@ -73,8 +74,12 @@ def register(package: Path, name: str, alias: str, experiment: str, uri: str, if
                            "recall_target": conf["threshold_policy"]["recall_target"],
                            **{f"seuil_{r}": v["threshold"] for r, v in conf["routes"].items()},
                            **{f"temperature_{r}": v["temperature"] for r, v in conf["routes"].items()}})
+        # métrique non définie (ex. aucun stress dans le test réduit de la CI) : non journalisée. MLflow écrit
+        # une deuxième fois les métriques du run à log_model, et deux NaN identiques violent alors sa contrainte
+        # d'unicité (IntegrityError).
         mlflow.log_metrics({f"{s}_{k}_{r}": v[s][k] for r, v in conf["routes"].items()
-                            for s in ("val", "test") for k in ("auprc", "recall", "precision")})
+                            for s in ("val", "test") for k in ("auprc", "recall", "precision")
+                            if v[s][k] is not None and math.isfinite(v[s][k])})
         mlflow.log_metric("non_regression_max_abs_diff", conf["non_regression"]["max_abs_diff"])
         mlflow.log_artifacts(str(package), "package")
         info = mlflow.onnx.log_model(onnx.load(str(package / "model.onnx")), name="model",

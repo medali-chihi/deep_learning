@@ -10,6 +10,10 @@ Sources (toutes accessibles sans compte) : Sentinel-2 L2A (Element84 Earth Searc
 NASA POWER (API journalière), ESA WorldCover 2021 (sélection des sites cropland).
 Détails, licences et biais : [data/DATA_CARD.md](data/DATA_CARD.md).
 
+Livrables finaux : rapport [reports/final/RAPPORT_FINAL.pdf](reports/final/RAPPORT_FINAL.pdf), support de soutenance
+[reports/final/SOUTENANCE.pptx](reports/final/SOUTENANCE.pptx) (notes de l'orateur incluses ; générateur dans
+[tools/slides/](tools/slides/)), fiche modèle [reports/t6/package/MODEL_CARD.md](reports/t6/package/MODEL_CARD.md).
+
 ## Installation
 
 ```bash

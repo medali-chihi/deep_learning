@@ -88,8 +88,12 @@ def _fold_runs(cfg, variants, seeds, train_split, train_filter, eval_sets: dict,
             r = fit(c, v, s, spec=spec)
             row = {"variant": v, "seed": s, "fold": tag, "epochs": r["epochs_run"]}
             for k, (ds, bs) in evals.items():
-                p = run_model(r["model"], bs)["p"]
                 y = ds.items["label"].to_numpy()
+                if len(y) == 0:      # ex. jeu réduit de la CI : aucune image de cette région dans la saison de test
+                    row[f"{k}_auprc"] = row[f"{k}_prevalence"] = row[f"{k}_roc_auc"] = float("nan")
+                    row[f"{k}_n"] = 0
+                    continue
+                p = run_model(r["model"], bs)["p"]
                 row[f"{k}_auprc"], row[f"{k}_prevalence"], row[f"{k}_n"] = auprc(y, p), float(y.mean()), len(y)
                 row[f"{k}_roc_auc"] = float(roc_auc_score(y, p)) if len(np.unique(y)) == 2 else float("nan")
             rows.append(row)
