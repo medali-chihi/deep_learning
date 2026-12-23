@@ -6,7 +6,7 @@
 
 Module Deep Learning — ING5 Data Science — Université SESAME — A.U. 2026-2027
 
-Binôme : _à compléter_
+Binôme : Mohamed Ali Chihi et Rami Boukchim
 
 Dépôt : `github.com/medali-chihi/deep_learning`, branche `tache5`, tag `task5`
 

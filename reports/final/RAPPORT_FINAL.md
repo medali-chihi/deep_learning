@@ -6,7 +6,7 @@
 
 Module Deep Learning — ING5 Data Science — Université SESAME — A.U. 2026-2027
 
-Binôme : _à compléter_
+Binôme : Mohamed Ali Chihi et Rami Boukchim
 
 Encadrante : Aroua Hedhili
 
@@ -929,8 +929,8 @@ autorisation de transfert) et garder un humain dans la décision.
 
 ### 9.4 Répartition du travail dans le binôme
 
-_À compléter par le binôme : qui a réalisé quelles parties de T1 à T6 (collecte, pipeline, modèles, évaluation,
-service, monitoring, rapport, soutenance)._
+Le projet a été mené conjointement par Mohamed Ali Chihi et Rami Boukchim : les deux membres du binôme ont travaillé
+sur l'ensemble des tâches T1 à T6 (collecte, pipeline, modèles, évaluation, service, monitoring, rapport, soutenance).
 
 
 <div class="pagebreak"></div>

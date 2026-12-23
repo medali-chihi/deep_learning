@@ -93,9 +93,9 @@ async function main() {
   let s = pres.addSlide({ masterName: "TITRE_SOMBRE", sectionTitle: "Introduction" });
   s.addText("Détection du stress hydrique du blé par fusion d'images et de météo", { placeholder: "title" });
   s.addText("Sentinel-2 + NASA POWER : de la collecte des données au service surveillé", { placeholder: "body" });
-  T(s, "Projet 7 · Module Deep Learning · ING5 Data Science · Université SESAME · 2026-2027\nBinôme : à compléter · Encadrante : Aroua Hedhili",
+  T(s, "Projet 7 · Module Deep Learning · ING5 Data Science · Université SESAME · 2026-2027\nMohamed Ali Chihi · Rami Boukchim · Encadrante : Aroua Hedhili",
     { x: 0.6, y: 4.3, w: 8.8, h: 0.7, fontSize: 12, color: C.background2 });
-  s.addNotes("Présentation du projet en une phrase : peut-on détecter le stress hydrique du blé dans le nord-ouest tunisien en combinant une image satellite et la météo des 30 jours précédents, et en faire un service utilisable et surveillé ? Le plan suit les six tâches : données, modèles, évaluation, mise en production. (Penser à compléter les noms du binôme.)");
+  s.addNotes("Présentation du projet en une phrase : peut-on détecter le stress hydrique du blé dans le nord-ouest tunisien en combinant une image satellite et la météo des 30 jours précédents, et en faire un service utilisable et surveillé ? Le plan suit les six tâches : données, modèles, évaluation, mise en production.");
 
   // 2. Problème
   s = pres.addSlide({ masterName: "CONTENU", sectionTitle: "Introduction" });
