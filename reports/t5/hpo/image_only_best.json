@@ -1,0 +1,26 @@
+{
+  "variant": "image_only",
+  "best_value": 0.8143679353341898,
+  "best_trial": 19,
+  "params": {
+    "train.lr": 0.0024231446528931878,
+    "train.lr_enc": 0.002497062016825469,
+    "train.batch_size": 16,
+    "train.weight_decay": 0.004912828051811286,
+    "model.head.dropout": 0.21811656623560055,
+    "model.head.hidden": 64
+  },
+  "best_epoch": 4,
+  "n_trials": 30,
+  "n_complete": 29,
+  "n_pruned": 1,
+  "duration_s": 705.4,
+  "importance": {
+    "train.weight_decay": 0.36725873707850903,
+    "train.lr": 0.2145512151385814,
+    "train.lr_enc": 0.1746573317444828,
+    "train.batch_size": 0.11610638665824531,
+    "model.head.dropout": 0.10361890354955404,
+    "model.head.hidden": 0.023807425830627425
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "config": "encodeurs_figes",
+  "overrides": {
+    "train.encoder_init": "pretrained",
+    "train.freeze_epochs": 1000
+  },
+  "variant": "gmu",
+  "reused_final": false,
+  "rows": [
+    {
+      "config": "encodeurs_figes",
+      "seed": 42,
+      "split": "val",
+      "auprc": 0.8849401165349435,
+      "n_parameters": 9636
+    },
+    {
+      "config": "encodeurs_figes",
+      "seed": 42,
+      "split": "test",
+      "auprc": 0.8835622831095687,
+      "n_parameters": 9636
+    },
+    {
+      "config": "encodeurs_figes",
+      "seed": 43,
+      "split": "val",
+      "auprc": 0.8781750924996925,
+      "n_parameters": 9636
+    },
+    {
+      "config": "encodeurs_figes",
+      "seed": 43,
+      "split": "test",
+      "auprc": 0.8389822308089282,
+      "n_parameters": 9636
+    },
+    {
+      "config": "encodeurs_figes",
+      "seed": 44,
+      "split": "val",
+      "auprc": 0.8726957871211257,
+      "n_parameters": 9636
+    },
+    {
+      "config": "encodeurs_figes",
+      "seed": 44,
+      "split": "test",
+      "auprc": 0.8136948631767195,
+      "n_parameters": 9636
+    },
+    {
+      "config": "encodeurs_figes",
+      "seed": 45,
+      "split": "val",
+      "auprc": 0.8490964303212486,
+      "n_parameters": 9636
+    },
+    {
+      "config": "encodeurs_figes",
+      "seed": 45,
+      "split": "test",
+      "auprc": 0.8571425785313086,
+      "n_parameters": 9636
+    },
+    {
+      "config": "encodeurs_figes",
+      "seed": 46,
+      "split": "val",
+      "auprc": 0.8874068005008408,
+      "n_parameters": 9636
+    },
+    {
+      "config": "encodeurs_figes",
+      "seed": 46,
+      "split": "test",
+      "auprc": 0.8599980063795853,
+      "n_parameters": 9636
+    }
+  ]
+}

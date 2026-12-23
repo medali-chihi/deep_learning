@@ -1,0 +1,186 @@
+{
+  "variant": "concat",
+  "seed": 42,
+  "rule_key": "cv_auprc",
+  "steps": [
+    "Éligibles (latence p95 ≤ 50 ms, taille ≤ 5 Mo) : Image seule, Météo seule, Fusion tardive, Concaténation, GMU.",
+    "Meilleure AUC-PR (validation croisée) : 0.781 ; à égalité (écart ≤ 0.02) : Concaténation, GMU.",
+    "Départage par la robustesse (validation) puis la taille : **Concaténation**."
+  ],
+  "threshold": 0.9537000060081482,
+  "temperature": 2.1050998820639446,
+  "test_auprc_seed": 0.8284722906213133,
+  "compression": {
+    "float32": {
+      "taille_mo": 0.5333051681518555,
+      "p50_ms": 3.995549999999959,
+      "p95_ms": 4.853595000000512,
+      "val_auprc": 0.9062657594169105,
+      "test_auprc": 0.8284722906213133
+    },
+    "int8 dynamique": {
+      "taille_mo": 0.42541027069091797,
+      "p50_ms": 4.728049999998873,
+      "p95_ms": 6.758424999999414,
+      "val_auprc": 0.8970591414408782,
+      "test_auprc": 0.8242021802203751
+    }
+  },
+  "table": [
+    {
+      "variant": "image_only",
+      "cv_auprc": 0.49884904640272026,
+      "val_auprc": 0.7522782236444217,
+      "robustesse_val": 0.7279844398980183,
+      "n_parametres": 108033,
+      "taille_mo": 0.42183685302734375,
+      "latence_p50_ms_1thread": 3.059050000000063,
+      "latence_p95_ms_1thread": 3.543024999999967,
+      "latence_p50_ms_4threads": 1.9357000000002067,
+      "latence_p95_ms_4threads": 2.5753049999996946,
+      "test_auprc": 0.5227442288602,
+      "robustesse_test": 0.5104684993584616,
+      "eligible": true
+    },
+    {
+      "variant": "meteo_only",
+      "cv_auprc": 0.56326771505217,
+      "val_auprc": 0.8024027297969178,
+      "robustesse_val": 0.7451888027584971,
+      "n_parametres": 19681,
+      "taille_mo": 0.07898139953613281,
+      "latence_p50_ms_1thread": 0.9018499999999818,
+      "latence_p95_ms_1thread": 1.0819550000005673,
+      "latence_p50_ms_4threads": 0.9247500000002518,
+      "latence_p95_ms_4threads": 1.7533249999998723,
+      "test_auprc": 0.5476597095667596,
+      "robustesse_test": 0.4862208357103281,
+      "eligible": true
+    },
+    {
+      "variant": "late",
+      "cv_auprc": 0.7439503622527471,
+      "val_auprc": 0.859097595887284,
+      "robustesse_val": 0.809698742045337,
+      "n_parametres": 126658,
+      "taille_mo": 0.49651241302490234,
+      "latence_p50_ms_1thread": 4.149799999999981,
+      "latence_p95_ms_1thread": 7.919284999999698,
+      "latence_p50_ms_4threads": 3.0679999999998486,
+      "latence_p95_ms_4threads": 5.340429999998886,
+      "test_auprc": 0.7955414477446867,
+      "robustesse_test": 0.6740154003142138,
+      "eligible": true
+    },
+    {
+      "variant": "concat",
+      "cv_auprc": 0.7805326002309033,
+      "val_auprc": 0.8914024439048633,
+      "robustesse_val": 0.8372938186046847,
+      "n_parametres": 136035,
+      "taille_mo": 0.5333051681518555,
+      "latence_p50_ms_1thread": 4.276199999999619,
+      "latence_p95_ms_1thread": 5.0857999999986525,
+      "latence_p50_ms_4threads": 3.159599999999152,
+      "latence_p95_ms_4threads": 4.597464999998558,
+      "test_auprc": 0.789038159300698,
+      "robustesse_test": 0.6790469038286854,
+      "eligible": true
+    },
+    {
+      "variant": "gmu",
+      "cv_auprc": 0.7667761008984595,
+      "val_auprc": 0.8802206701993823,
+      "robustesse_val": 0.8247493314428,
+      "n_parametres": 131940,
+      "taille_mo": 0.5175580978393555,
+      "latence_p50_ms_1thread": 4.0493000000001445,
+      "latence_p95_ms_1thread": 4.891590000000079,
+      "latence_p50_ms_4threads": 3.4857500000002872,
+      "latence_p95_ms_4threads": 6.097125000000059,
+      "test_auprc": 0.7418239179465582,
+      "robustesse_test": 0.6520393838889171,
+      "eligible": true
+    }
+  ],
+  "subgroups": [
+    {
+      "groupe": "region = beja",
+      "n": 70,
+      "n_stress": 4,
+      "auprc": 0.1371128871128871,
+      "rappel_stress": 0.0,
+      "taux_fausses_alertes": 0.0
+    },
+    {
+      "groupe": "region = jendouba",
+      "n": 64,
+      "n_stress": 12,
+      "auprc": 1.0,
+      "rappel_stress": 0.0,
+      "taux_fausses_alertes": 0.0
+    },
+    {
+      "groupe": "mois = 1",
+      "n": 7,
+      "n_stress": 0,
+      "auprc": NaN,
+      "rappel_stress": NaN,
+      "taux_fausses_alertes": 0.0
+    },
+    {
+      "groupe": "mois = 2",
+      "n": 16,
+      "n_stress": 0,
+      "auprc": NaN,
+      "rappel_stress": NaN,
+      "taux_fausses_alertes": 0.0
+    },
+    {
+      "groupe": "mois = 3",
+      "n": 32,
+      "n_stress": 0,
+      "auprc": NaN,
+      "rappel_stress": NaN,
+      "taux_fausses_alertes": 0.0
+    },
+    {
+      "groupe": "mois = 4",
+      "n": 18,
+      "n_stress": 1,
+      "auprc": 0.2,
+      "rappel_stress": 0.0,
+      "taux_fausses_alertes": 0.0
+    },
+    {
+      "groupe": "mois = 5",
+      "n": 22,
+      "n_stress": 0,
+      "auprc": NaN,
+      "rappel_stress": NaN,
+      "taux_fausses_alertes": 0.0
+    },
+    {
+      "groupe": "mois = 11",
+      "n": 23,
+      "n_stress": 9,
+      "auprc": 1.0000000000000002,
+      "rappel_stress": 0.0,
+      "taux_fausses_alertes": 0.0
+    },
+    {
+      "groupe": "mois = 12",
+      "n": 16,
+      "n_stress": 6,
+      "auprc": 0.7575757575757576,
+      "rappel_stress": 0.0,
+      "taux_fausses_alertes": 0.0
+    }
+  ],
+  "registry": {
+    "name": "projet7-stress-hydrique",
+    "version": "1",
+    "alias": "champion",
+    "run_id": "639f3d74eef446de99dbbf91eea64c28"
+  }
+}

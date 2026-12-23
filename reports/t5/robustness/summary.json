@@ -1,0 +1,75 @@
+{
+  "score_val": {
+    "concat": 0.8372938186046847,
+    "gmu": 0.8247493314428,
+    "image_only": 0.7279844398980183,
+    "late": 0.809698742045337,
+    "meteo_only": 0.7451888027584971
+  },
+  "score_test": {
+    "concat": 0.6790469038286854,
+    "gmu": 0.6520393838889171,
+    "image_only": 0.5104684993584616,
+    "late": 0.6740154003142138,
+    "meteo_only": 0.4862208357103281
+  },
+  "clean_test": {
+    "concat": 0.7890381593006979,
+    "gmu": 0.7418239179465582,
+    "image_only": 0.5227442288602001,
+    "late": 0.7955414477446866,
+    "meteo_only": 0.5476597095667596
+  },
+  "mismatch": {
+    "concat": {
+      "auprc_label_image": 0.2946,
+      "auprc_label_meteo": 0.2194,
+      "suit_meteo_%": 46.1857,
+      "suit_image_%": 53.8143,
+      "entropie_coherent": 0.1443,
+      "entropie_incoherent": 0.1198,
+      "porte_coherent": NaN,
+      "porte_incoherent": NaN
+    },
+    "gmu": {
+      "auprc_label_image": 0.244,
+      "auprc_label_meteo": 0.2553,
+      "suit_meteo_%": 46.0505,
+      "suit_image_%": 53.9495,
+      "entropie_coherent": 0.1843,
+      "entropie_incoherent": 0.1833,
+      "porte_coherent": 0.4455,
+      "porte_incoherent": 0.459
+    },
+    "image_only": {
+      "auprc_label_image": 0.5227,
+      "auprc_label_meteo": 0.1409,
+      "suit_meteo_%": 23.9043,
+      "suit_image_%": 76.0957,
+      "entropie_coherent": 0.2977,
+      "entropie_incoherent": 0.2977,
+      "porte_coherent": NaN,
+      "porte_incoherent": NaN
+    },
+    "late": {
+      "auprc_label_image": 0.3077,
+      "auprc_label_meteo": 0.2745,
+      "suit_meteo_%": 47.7907,
+      "suit_image_%": 52.2093,
+      "entropie_coherent": 0.5085,
+      "entropie_incoherent": 0.5084,
+      "porte_coherent": NaN,
+      "porte_incoherent": NaN
+    },
+    "meteo_only": {
+      "auprc_label_image": 0.1416,
+      "auprc_label_meteo": 0.5476,
+      "suit_meteo_%": 58.0946,
+      "suit_image_%": 41.9054,
+      "entropie_coherent": 0.1998,
+      "entropie_incoherent": 0.1998,
+      "porte_coherent": NaN,
+      "porte_incoherent": NaN
+    }
+  }
+}

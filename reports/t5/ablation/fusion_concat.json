@@ -1,0 +1,80 @@
+{
+  "config": "fusion_concat",
+  "overrides": {
+    "fusion": "concat"
+  },
+  "variant": "gmu",
+  "reused_final": false,
+  "rows": [
+    {
+      "config": "fusion_concat",
+      "seed": 42,
+      "split": "val",
+      "auprc": 0.8866452827290581,
+      "n_parameters": 131875
+    },
+    {
+      "config": "fusion_concat",
+      "seed": 42,
+      "split": "test",
+      "auprc": 0.7425952203627494,
+      "n_parameters": 131875
+    },
+    {
+      "config": "fusion_concat",
+      "seed": 43,
+      "split": "val",
+      "auprc": 0.8962635700313893,
+      "n_parameters": 131875
+    },
+    {
+      "config": "fusion_concat",
+      "seed": 43,
+      "split": "test",
+      "auprc": 0.8383778757136251,
+      "n_parameters": 131875
+    },
+    {
+      "config": "fusion_concat",
+      "seed": 44,
+      "split": "val",
+      "auprc": 0.8931358377964492,
+      "n_parameters": 131875
+    },
+    {
+      "config": "fusion_concat",
+      "seed": 44,
+      "split": "test",
+      "auprc": 0.5850748695304434,
+      "n_parameters": 131875
+    },
+    {
+      "config": "fusion_concat",
+      "seed": 45,
+      "split": "val",
+      "auprc": 0.8815975921983402,
+      "n_parameters": 131875
+    },
+    {
+      "config": "fusion_concat",
+      "seed": 45,
+      "split": "test",
+      "auprc": 0.7157150900996238,
+      "n_parameters": 131875
+    },
+    {
+      "config": "fusion_concat",
+      "seed": 46,
+      "split": "val",
+      "auprc": 0.8835218967890497,
+      "n_parameters": 131875
+    },
+    {
+      "config": "fusion_concat",
+      "seed": 46,
+      "split": "test",
+      "auprc": 0.807505948912199,
+      "n_parameters": 131875
+    }
+  ]
+}

@@ -25,6 +25,21 @@ from src.common import get_logger, load_config
 log = get_logger("preprocessing.sentinel2")
 
 
+def patch_status(cfg: dict, scl: np.ndarray):
+    """Fractions nuage / no-data (SCL) et décision de rejet, selon les seuils de la config.
+    Appliquée à l'ingestion ET par l'API d'inférence (un patch rejeté n'est pas donné au modèle)."""
+    s2 = cfg["sentinel2"]
+    nodata = float(np.isin(scl, s2["scl_nodata_classes"]).mean())
+    cloud = float(np.isin(scl, s2["scl_cloud_classes"]).mean())
+    if nodata > s2["max_patch_nodata_frac"]:
+        status = "rejected_nodata"
+    elif cloud > s2["max_patch_cloud_frac"]:
+        status = "rejected_cloud"
+    else:
+        status = "kept"
+    return cloud, nodata, status
+
+
 def normalized_diff(a: np.ndarray, b: np.ndarray) -> np.ndarray:
     den = a + b
     with np.errstate(divide="ignore", invalid="ignore"):
@@ -33,10 +48,17 @@ def normalized_diff(a: np.ndarray, b: np.ndarray) -> np.ndarray:
 
 
 def process_patch(cfg: dict, raw_path: Path) -> dict:
-    s2 = cfg["sentinel2"]
-    lo, hi = cfg["preprocessing"]["clip_reflectance"]
     with np.load(raw_path) as z:
         bands, scl, names = z["bands"], z["scl"], list(z["band_names"])
+    return process_arrays(cfg, bands, scl, names)
+
+
+def process_arrays(cfg: dict, bands: np.ndarray, scl: np.ndarray, names: list) -> dict:
+    """DN [B, H, W] + couche SCL -> réflectance bornée, NDVI, NDMI, masque valide.
+    Utilisée par le pipeline (process_patch) ET par l'API d'inférence (src/serving/features.py)."""
+    s2 = cfg["sentinel2"]
+    lo, hi = cfg["preprocessing"]["clip_reflectance"]
+    names = [str(n) for n in names]
     refl = bands.astype(np.float32) * s2["reflectance"]["scale"] + s2["reflectance"]["offset"]
     n_clipped = int(((refl < lo) | (refl > hi)).sum())
     refl = np.clip(refl, lo, hi)

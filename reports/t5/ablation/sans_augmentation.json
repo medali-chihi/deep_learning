@@ -1,0 +1,81 @@
+{
+  "config": "sans_augmentation",
+  "overrides": {
+    "augment.image": {},
+    "augment.meteo.noise_std": 0.0
+  },
+  "variant": "gmu",
+  "reused_final": false,
+  "rows": [
+    {
+      "config": "sans_augmentation",
+      "seed": 42,
+      "split": "val",
+      "auprc": 0.8959868146930067,
+      "n_parameters": 131940
+    },
+    {
+      "config": "sans_augmentation",
+      "seed": 42,
+      "split": "test",
+      "auprc": 0.7459278174264707,
+      "n_parameters": 131940
+    },
+    {
+      "config": "sans_augmentation",
+      "seed": 43,
+      "split": "val",
+      "auprc": 0.8679119173533718,
+      "n_parameters": 131940
+    },
+    {
+      "config": "sans_augmentation",
+      "seed": 43,
+      "split": "test",
+      "auprc": 0.6915397651301913,
+      "n_parameters": 131940
+    },
+    {
+      "config": "sans_augmentation",
+      "seed": 44,
+      "split": "val",
+      "auprc": 0.877524529321777,
+      "n_parameters": 131940
+    },
+    {
+      "config": "sans_augmentation",
+      "seed": 44,
+      "split": "test",
+      "auprc": 0.691111591809628,
+      "n_parameters": 131940
+    },
+    {
+      "config": "sans_augmentation",
+      "seed": 45,
+      "split": "val",
+      "auprc": 0.8687935679368496,
+      "n_parameters": 131940
+    },
+    {
+      "config": "sans_augmentation",
+      "seed": 45,
+      "split": "test",
+      "auprc": 0.8876341256548124,
+      "n_parameters": 131940
+    },
+    {
+      "config": "sans_augmentation",
+      "seed": 46,
+      "split": "val",
+      "auprc": 0.8848208942380883,
+      "n_parameters": 131940
+    },
+    {
+      "config": "sans_augmentation",
+      "seed": 46,
+      "split": "test",
+      "auprc": 0.8233932365272946,
+      "n_parameters": 131940
+    }
+  ]
+}

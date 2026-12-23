@@ -36,6 +36,18 @@ def meteo_window(met_site: pd.DataFrame, date: pd.Timestamp, days: int) -> pd.Da
     return met_site.loc[start:end]
 
 
+def image_channels(cfg: dict, refl: np.ndarray, extras: dict, band_names) -> tuple:
+    """Entrée image du modèle : réflectances SANS les bandes du label (anti-fuite) + canaux dérivés (NDVI).
+    Utilisée par le pipeline ET par l'API d'inférence. Renvoie (image float32 [C, H, W], noms des canaux)."""
+    al = cfg["alignment"]
+    excluded = set(al["image_bands_exclude"])
+    names = [str(n) for n in band_names]
+    keep = [k for k, n in enumerate(names) if n not in excluded]
+    img = [refl[keep]] + [np.nan_to_num(extras[c])[None] for c in al["image_extra_channels"]]
+    channels = [names[k] for k in keep] + list(al["image_extra_channels"])
+    return np.concatenate(img).astype(np.float32), channels
+
+
 def ndmi_threshold(cfg: dict, df: pd.DataFrame):
     """Seuil NDMI par échantillon (Series alignée sur df) + description JSON des seuils utilisés."""
     lab = cfg["alignment"]["label"]
@@ -114,16 +126,12 @@ def main(config_path: str) -> None:
              100 * df["label"].mean())
 
     # 3) tenseurs d'entrée (bandes du label exclues)
-    excluded = set(al["image_bands_exclude"])
     channels = None
     for i, r in df.iterrows():
         with np.load(s2_dir / r.interim_file) as z:
-            names = [str(n) for n in z["band_names"]]
-            keep = [k for k, n in enumerate(names) if n not in excluded]
-            img = [z["refl"][keep]] + [np.nan_to_num(z[c])[None] for c in al["image_extra_channels"]]
-            image = np.concatenate(img).astype(np.float32)
+            image, channels = image_channels(cfg, z["refl"], {c: z[c] for c in al["image_extra_channels"]},
+                                             z["band_names"])
             valid = z["valid"]
-        channels = [str(names[k]) for k in keep] + list(al["image_extra_channels"])
         path = out_dir / f"{r.sample_id}.npz"
         np.savez_compressed(path, image=image, valid=valid, meteo=windows[r.sample_id],
                             label=np.int64(r.label), channels=np.array(channels),
@@ -136,7 +144,7 @@ def main(config_path: str) -> None:
         "ndmi_threshold": thr_desc, "ndmi_threshold_mode": lab["ndmi_threshold_mode"],
         "ndmi_percentile": lab.get("ndmi_percentile"), "ndmi_computed_on_seasons": cfg["split"]["train"],
         "rain_var": lab["rain_var"], "rain_threshold_mm": lab["rain_threshold_mm"], "window_days": days,
-        "image_channels": channels, "image_bands_excluded": sorted(excluded), "meteo_features": params,
+        "image_channels": channels, "image_bands_excluded": sorted(al["image_bands_exclude"]), "meteo_features": params,
         "n_samples": int(len(df)), "alignment_rejects": rejected,
     }
     (idx_path.parent / "label_params.json").write_text(json.dumps(label_params, indent=2), encoding="utf-8")

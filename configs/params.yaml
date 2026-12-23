@@ -178,3 +178,170 @@ mlflow:
   experiment: projet7-stress-hydrique
   author: binome-projet7
   ui_port: 5000                    # interface MLflow complète (lancée depuis la démo ou par mlflow ui)
+
+# ======================================================================== T5 : évaluation, optimisation, ablations, robustesse, XAI
+# Règle générale : tout choix (hyperparamètres, epochs, modèle final) est fait sur des données de DÉVELOPPEMENT
+# (train 2019-23, validation 2023-24). Le test (2024-25) n'est lu que pour rapporter les résultats.
+t5:
+  seeds: [42, 43, 44, 45, 46]          # 5 graines pour chaque configuration comparée
+  out_dir: reports/t5
+  models_dir: models/t5
+  pretrained: models/t5/{variant}_s{seed}.pt   # encodeurs unimodaux réutilisés par les fusions (option « pretrained »)
+  experiments: {hpo: projet7-t5-hpo, final: projet7-t5-final, cv: projet7-t5-cv,
+                ablation: projet7-t5-ablation, shift: projet7-t5-shift}
+
+  hpo:                                 # Optuna : TPE + élagage par la médiane ; optimisation sur la VALIDATION seule
+    n_trials: 30                       # budget FIXE et IDENTIQUE pour chaque variante (équité), déclaré à l'avance
+    seed: 42                           # graine des essais (entraînement) et de l'échantillonneur TPE
+    max_epochs: 40
+    early_stopping_patience: 8
+    pruner: {n_startup_trials: 5, n_warmup_steps: 8}
+    # Espace de recherche (clé = chemin dans ce fichier). Les encodeurs (CNN largeur 32, GRU 64, d = 64) sont FIXES :
+    # c'est ce qui permet de réutiliser les encodeurs unimodaux dans les fusions (stratégie de dégel).
+    space:
+      train.lr:            {type: float, low: 1.0e-4, high: 1.0e-2, log: true}    # fusion + tête (+ jetons appris)
+      train.lr_enc:        {type: float, low: 1.0e-4, high: 3.0e-3, log: true}    # encodeurs (souvent plus bas)
+      train.batch_size:    {type: categorical, choices: [16, 32, 64]}           # 475 exemples : 8 à 30 pas / époque
+      train.weight_decay:  {type: float, low: 1.0e-5, high: 1.0e-2, log: true}
+      model.head.dropout:  {type: float, low: 0.0, high: 0.5}
+      model.head.hidden:   {type: categorical, choices: [16, 32, 64]}
+      model.d_h:           {type: categorical, choices: [32, 64, 128], variants: [concat, gmu]}   # représentation commune
+      model.modality_dropout.image: {type: float, low: 0.0, high: 0.5, variants: [concat, gmu]}
+      model.modality_dropout.meteo: {type: float, low: 0.0, high: 0.5, variants: [concat, gmu]}
+      model.aux_loss_weight: {type: float, low: 0.0, high: 1.0, variants: [concat, gmu]}
+      train.encoder_init:  {type: categorical, choices: [scratch, pretrained], variants: [late, concat, gmu]}
+      train.freeze_epochs: {type: categorical, choices: [0, 5, 10, 1000], variants: [late, concat, gmu],
+                            when: {train.encoder_init: pretrained}}              # 0 = affinés, 1000 = toujours figés
+      model.fusion_params.concat.layers: {type: categorical, choices: [1, 2], variants: [concat]}
+      model.fusion_params.gmu.gate:      {type: categorical, choices: [vector, scalar], variants: [gmu]}
+    sensitivity: {variant: gmu, n_values: 5, seeds: [42, 43, 44]}   # ré-entraînements autour de l'optimum
+
+  final:                               # ré-entraînement de la meilleure configuration de chaque variante
+    epochs: 60
+    early_stopping_patience: 10
+
+  cv:                                  # validation croisée groupée par SAISON (leave-one-season-out)
+    seasons: ["2019-2020", "2020-2021", "2021-2022", "2022-2023", "2023-2024"]   # développement seulement
+    seeds: [42, 43, 44]
+    # nombre d'époques fixe = médiane des meilleures époques des runs finaux (pas de validation dans un pli)
+
+  ablation:                            # un seul composant changé à la fois, sur la configuration optimisée de la GMU
+    reference: gmu
+    seeds: [42, 43, 44, 45, 46]
+    configs:
+      complet: {}
+      sans_image: {variant: meteo_only}
+      sans_meteo: {variant: image_only}
+      fusion_concat: {fusion: concat}
+      fusion_tardive: {fusion: late}
+      sans_modality_dropout: {model.modality_dropout.image: 0.0, model.modality_dropout.meteo: 0.0}
+      sans_pertes_aux: {model.aux_loss_weight: 0.0}
+      encodeurs_de_zero: {train.encoder_init: scratch}
+      encodeurs_figes: {train.encoder_init: pretrained, train.freeze_epochs: 1000}
+      encodeurs_affines: {train.encoder_init: pretrained, train.freeze_epochs: 0}
+      porte_inversee: {model.fusion_params.gmu.gate: flip}          # vecteur <-> scalaire (propre à la GMU)
+      sans_augmentation: {augment.image: {}, augment.meteo.noise_std: 0.0}
+
+  shift:                               # décalage géographique : entraîné sur une région, testé sur l'autre
+    variants: [image_only, meteo_only, gmu]
+    seeds: [42, 43, 44]
+
+  eval:
+    bootstrap: 2000                    # rééchantillonnages (stratifiés par classe) du test
+    ece_bins: 10
+    alpha: 0.05
+
+  robustness:
+    repeats: 5                         # tirages aléatoires par niveau et par graine
+    missing_rates: [0.0, 0.25, 0.5, 1.0]
+    image:
+      gaussian_noise: [0.0, 0.25, 0.5, 1.0, 2.0]   # écart-type, en unités normalisées
+      blur: [0.0, 1.0, 2.0, 3.0, 4.0]              # sigma du flou gaussien (pixels)
+      occlusion: [0.0, 0.1, 0.25, 0.5, 0.75]       # part du patch masquée (nuage simulé : masque = 0)
+    meteo:
+      gaussian_noise: [0.0, 0.25, 0.5, 1.0, 2.0]
+      outliers: [0.0, 0.05, 0.1, 0.2, 0.3]         # part des valeurs remplacées par ±5 écarts-types
+      truncation: [0, 5, 10, 20, 25]               # derniers jours de la fenêtre indisponibles
+
+  explain:
+    variant: gmu                       # modèle expliqué (modèle final par défaut) ; Shapley / EMAP : toutes les fusions
+    ig_steps: 32
+    occlusion_patch: 8
+    meteo_window: 5
+    deletion_steps: 10
+    n_gallery: 8
+    permutation_repeats: 10
+
+  selection:                           # critères déclarés AVANT de lire les résultats ; données de développement
+    max_latency_p95_ms: 50             # CPU, 1 échantillon
+    max_size_mb: 5
+    tie_auprc: 0.02                    # écart d'AUC-PR (validation croisée) sous lequel deux modèles sont à égalité
+    registry_name: projet7-stress-hydrique
+
+# ---------------------------------------------------------------------------------------------
+# Tâche 6 : déploiement, monitoring et boucle de réentraînement
+# ---------------------------------------------------------------------------------------------
+t6:
+  out_dir: reports/t6
+  package_dir: models/t6/package           # paquet d'inférence (ONNX + configuration + référence de monitoring)
+  experiment: projet7-t6-serving
+  registry_name: projet7-stress-hydrique   # même modèle enregistré qu'en T5 (v1 = PyTorch T5)
+  alias: champion
+  champion: {variant: concat, seed: 42}    # modèle final sélectionné en T5 (partie F)
+  # Image absente : la T5 (partie D) montre que la fusion sans image (AUC-PR 0,25) fait moins bien que le
+  # modèle météo seul (0,55) -> repli sur ce modèle ; graine = meilleure AUC-PR de validation (règle T5).
+  fallback: {variant: meteo_only, seed: best_val}
+  onnx_opset: 17
+  non_regression_atol: 1.0e-4               # écart max toléré entre PyTorch et ONNX Runtime (logits)
+  # Seuil de décision choisi sur la VALIDATION (jamais sur le test), par mode d'inférence. En T5, le seuil
+  # « F1 max » (0,954) ne transférait pas à la saison de test (rappel nul) : la règle est déclarée ici,
+  # avant toute mesure sur le test : plus grand seuil qui garde un rappel de validation >= recall_target.
+  threshold: {policy: recall_target, recall_target: 0.8}
+  api:
+    max_image_bytes: 2000000                # patch 10 x 64 x 64 uint16 compressé : ~45 ko
+    max_meteo_bytes: 200000
+    min_meteo_days: 30
+    log_path: logs/serving/predictions.jsonl
+    retention_days: 90                      # durée de conservation du journal des prédictions
+    reload_interval_s: 60                   # vérification de l'alias du registre (promotion d'un challenger)
+    meteo_bounds:                           # bornes physiques acceptées (au-delà : erreur 422)
+      T2M: [-30, 60]
+      T2M_MAX: [-30, 65]
+      T2M_MIN: [-40, 55]
+      PRECTOTCORR: [0, 500]
+      RH2M: [0, 100]
+      ALLSKY_SFC_SW_DWN: [0, 45]
+      WS2M: [0, 60]
+      GWETTOP: [0, 1]
+      GWETROOT: [0, 1]
+  monitoring:
+    period_size: 40                         # prédictions par période (si la requête n'indique pas de période)
+    min_period_size: 20
+    n_permutations: 200                     # p-valeur MMD par permutation (information)
+    # Seuils des statistiques de dérive (MMD² image, écart de luminosité, KS météo max, PSI des prédictions) :
+    # quantile 1 - alpha_calibration de leur distribution sur des périodes tirées de la saison de VALIDATION
+    # (une saison normale jamais vue à l'entraînement) ; calculés à l'export du paquet (reference.npz).
+    calibration_periods: 300
+    alpha_calibration: 0.01
+    consecutive: 2                          # périodes consécutives en dérive avant l'alerte
+    missing_image_alert: 0.5                # T5 : au-delà de 50 % d'images absentes, l'AUC-PR s'effondre
+    recall_alert: 0.5                       # performance réelle (étiquettes reçues) : rappel du stress
+    min_labels_pos: 5                       # au moins 5 cas de stress étiquetés dans la fenêtre
+    perf_window: 3                          # fenêtre glissante (périodes) pour la performance réelle
+    interval_s: 15                          # fréquence de calcul du service de monitoring
+  scenario:
+    seed: 0
+    n_periods: 12
+    per_period: 40
+    drift_start: 4                          # première période dérivée
+    darkening_step: 0.08                    # facteur de luminosité : 1 - 0,08 x (k - début + 1)
+    darkening_floor: 0.4
+    label_delay: 1                          # étiquettes connues une période plus tard
+  retrain:
+    seed: 42
+    darkening_range: [0.4, 1.0]             # nouvelles acquisitions simulées : luminosité tirée dans cet intervalle
+    epochs: 15
+    lr: 3.0e-4
+    reference_darkening: 0.6                # jeu de référence « production » : validation assombrie
+    min_gain_drift: 0.02                    # promotion si gain >= 0,02 d'AUC-PR sur la référence dérivée
+    max_loss_clean: 0.02                    # ... et perte <= 0,02 sur la validation d'origine

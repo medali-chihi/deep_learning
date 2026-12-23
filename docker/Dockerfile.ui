@@ -1,0 +1,21 @@
+# syntax=docker/dockerfile:1
+# Interface de démonstration (Streamlit) : client de l'API, sans modèle.
+ARG PYTHON_IMAGE=python:3.9-slim-bookworm
+FROM ${PYTHON_IMAGE} AS deps
+ENV PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1
+COPY docker/requirements-ui.txt /tmp/requirements.txt
+RUN python -m venv /opt/venv && /opt/venv/bin/pip install -r /tmp/requirements.txt \
+    && find /opt/venv -name "__pycache__" -type d -prune -exec rm -rf {} +
+
+FROM ${PYTHON_IMAGE}
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PATH=/opt/venv/bin:$PATH
+RUN useradd --create-home --uid 10001 app
+WORKDIR /app
+COPY --from=deps /opt/venv /opt/venv
+COPY ui/ ui/
+USER app
+EXPOSE 8501
+HEALTHCHECK --interval=20s --timeout=5s --start-period=30s \
+    CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8501/_stcore/health', timeout=4)"
+CMD ["streamlit", "run", "ui/app.py", "--server.address=0.0.0.0", "--server.port=8501", \
+     "--server.headless=true", "--browser.gatherUsageStats=false"]

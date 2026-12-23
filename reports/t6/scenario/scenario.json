@@ -1,0 +1,27 @@
+{
+  "modele": "projet7-stress-hydrique:6",
+  "debut_derive": "P04",
+  "premiere_alerte": {
+    "image": "P05",
+    "meteo": "P05",
+    "predictions": "P01",
+    "manque_image": null,
+    "performance": null
+  },
+  "seuils": {
+    "alpha_calibration": 0.01,
+    "periodes_bootstrap": 300,
+    "taille_periode": 40,
+    "mmd_sigma2": 85.20469498058065,
+    "mmd2_image": 0.08561268627875776,
+    "luminosite_bas": -0.1264867180492729,
+    "luminosite_haut": 0.26006015767343343,
+    "ks_meteo_max": 0.5006210526315789,
+    "psi_predictions": 1.130726291418956
+  },
+  "n_requetes": 480,
+  "latence_ms_p50_p95": [
+    29.405,
+    32.8715
+  ]
+}

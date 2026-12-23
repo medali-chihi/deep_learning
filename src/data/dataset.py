@@ -2,11 +2,11 @@
 
 - Lit uniquement data/processed produit par le pipeline (samples/, splits/{train,val,test}.csv,
   splits/norm_stats.json) : aucun prétraitement dupliqué, aucun nouveau découpage.
-- Normalisation avec les statistiques du TRAIN ; pixels non clairs mis à 0 (= moyenne du train) et
+- Normalisation avec les statistiques du TRAIN (src/preprocessing/normalize.py, partagée avec l'API) ;
+  pixels non clairs mis à 0 (= moyenne du train) et
   masque des pixels clairs ajouté comme dernier canal : image [C + 1, 64, 64].
 - Chaque échantillon renvoie {'inputs': {m: tenseur ou None}, 'mask': {m: bool}, 'y', 'id'}.
 """
-import json
 from pathlib import Path
 
 import numpy as np
@@ -15,20 +15,31 @@ import torch
 from torch.utils.data import Dataset
 
 from src.data.augment import ImageAugment, MeteoAugment
+from src.preprocessing.normalize import NormStats
 
 MODALITIES = ("image", "meteo")
 
 
+def read_items(splits_dir, split, filters: dict = None) -> pd.DataFrame:
+    """Lignes d'un ou plusieurs splits (`split` : nom ou liste), filtrées par colonne (T5 : validation croisée par
+    saison, décalage géographique). La colonne dérivée `region` (préfixe de site_id) est disponible pour filtrer."""
+    names = [split] if isinstance(split, str) else list(split)
+    items = pd.concat([pd.read_csv(Path(splits_dir) / f"{s}.csv") for s in names], ignore_index=True)
+    if "site_id" in items:
+        items["region"] = items["site_id"].str.split("_").str[0]
+    for col, values in (filters or {}).items():
+        items = items[items[col].isin(values)]
+    return items.reset_index(drop=True)
+
+
 class MultimodalDataset(Dataset):
-    def __init__(self, cfg: dict, split: str, train: bool = False, seed: int = 0, modalities=MODALITIES):
+    def __init__(self, cfg: dict, split, train: bool = False, seed: int = 0, modalities=MODALITIES,
+                 filters: dict = None):
         P = cfg["paths"]
         self.dir = Path(P["processed_samples"])
-        self.items = pd.read_csv(Path(P["splits_dir"]) / f"{split}.csv")
-        stats = json.loads((Path(P["splits_dir"]) / "norm_stats.json").read_text(encoding="utf-8"))
-        self.img_mean = np.array(stats["image"]["mean"], np.float32)[:, None, None]
-        self.img_std = np.array(stats["image"]["std"], np.float32)[:, None, None] + 1e-6
-        self.met_mean = np.array(stats["meteo"]["mean"], np.float32)
-        self.met_std = np.array(stats["meteo"]["std"], np.float32) + 1e-6
+        self.items = read_items(P["splits_dir"], split, filters)
+        self.norm = NormStats.from_file(Path(P["splits_dir"]) / "norm_stats.json")
+        stats = self.norm.raw
         self.modalities = tuple(modalities)
         rng = np.random.default_rng(seed)
         aug = cfg.get("augment", {})
@@ -44,11 +55,9 @@ class MultimodalDataset(Dataset):
         out = {"y": np.float32(r.label), "id": r.sample_id}
         with np.load(self.dir / r.sample_file) as z:
             if "image" in self.modalities:
-                valid = z["valid"].astype(np.float32)
-                img = (z["image"] - self.img_mean) / self.img_std
-                out["image"] = np.concatenate([img * valid, valid[None]]).astype(np.float32)
+                out["image"] = self.norm.image(z["image"], z["valid"])
             if "meteo" in self.modalities:
-                out["meteo"] = ((z["meteo"] - self.met_mean) / self.met_std).astype(np.float32)
+                out["meteo"] = self.norm.meteo(z["meteo"])
         return out
 
     def __getitem__(self, i: int) -> dict:

@@ -1,0 +1,15 @@
+{
+  "train.weight_decay": 0.335874296917315,
+  "model.modality_dropout.image": 0.23817720111666288,
+  "train.lr": 0.19419289579936594,
+  "train.lr_enc": 0.08340083262681247,
+  "model.aux_loss_weight": 0.04160787799479847,
+  "model.modality_dropout.meteo": 0.04030208322339074,
+  "train.batch_size": 0.024382927490700954,
+  "train.encoder_init": 0.015173189510588528,
+  "model.head.hidden": 0.010292971122417394,
+  "model.head.dropout": 0.005360763525410831,
+  "model.fusion_params.concat.layers": 0.005349811246927945,
+  "model.d_h": 0.004388825760683993,
+  "train.freeze_epochs": 0.001496323664924867
+}

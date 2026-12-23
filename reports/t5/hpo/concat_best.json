@@ -1,0 +1,40 @@
+{
+  "variant": "concat",
+  "best_value": 0.9062657594169105,
+  "best_trial": 0,
+  "params": {
+    "train.lr": 0.0005611516415334506,
+    "train.lr_enc": 0.0025369990766817706,
+    "train.batch_size": 16,
+    "train.weight_decay": 2.9375384576328295e-05,
+    "model.head.dropout": 0.02904180608409973,
+    "model.head.hidden": 16,
+    "model.d_h": 64,
+    "model.modality_dropout.image": 0.10616955533913808,
+    "model.modality_dropout.meteo": 0.09091248360355031,
+    "model.aux_loss_weight": 0.18340450985343382,
+    "train.encoder_init": "pretrained",
+    "train.freeze_epochs": 10,
+    "model.fusion_params.concat.layers": 2
+  },
+  "best_epoch": 12,
+  "n_trials": 30,
+  "n_complete": 26,
+  "n_pruned": 4,
+  "duration_s": 824.0,
+  "importance": {
+    "train.weight_decay": 0.335874296917315,
+    "model.modality_dropout.image": 0.23817720111666288,
+    "train.lr": 0.19419289579936594,
+    "train.lr_enc": 0.08340083262681247,
+    "model.aux_loss_weight": 0.04160787799479847,
+    "model.modality_dropout.meteo": 0.04030208322339074,
+    "train.batch_size": 0.024382927490700954,
+    "train.encoder_init": 0.015173189510588528,
+    "model.head.hidden": 0.010292971122417394,
+    "model.head.dropout": 0.005360763525410831,
+    "model.fusion_params.concat.layers": 0.005349811246927945,
+    "model.d_h": 0.004388825760683993,
+    "train.freeze_epochs": 0.001496323664924867
+  }
+}

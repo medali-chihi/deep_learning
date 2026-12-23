@@ -1,0 +1,48 @@
+{
+  "declenchement": "P05",
+  "criteres": {
+    "gain_min_reference_derivee": 0.02,
+    "perte_max_reference_origine": 0.02,
+    "facteur_reference": 0.6
+  },
+  "resultats": {
+    "champion": {
+      "val_origine": 0.9062657594169105,
+      "val_assombrie": 0.8992959264537155,
+      "test_origine": 0.8284722906213133,
+      "test_assombri": 0.8351852848890858
+    },
+    "challenger": {
+      "val_origine": 0.8803320846506604,
+      "val_assombrie": 0.8715527930493253,
+      "test_origine": 0.8493109204806533,
+      "test_assombri": 0.8311333226771098
+    }
+  },
+  "gain_reference_derivee": -0.027743133404390163,
+  "perte_reference_origine": 0.02593367476625008,
+  "promotion": false,
+  "pertes_entrainement": [
+    0.5717993896885922,
+    0.5117253718878093,
+    0.4420899622063888,
+    0.4335591594796432,
+    0.453027056267387,
+    0.491002150083843,
+    0.521423074320743,
+    0.45635032151874744,
+    0.4414738524587531,
+    0.4254289603233337,
+    0.5379929208128076,
+    0.5085682518231242,
+    0.452552298495644,
+    0.4542461908804743,
+    0.4034625822305679
+  ],
+  "registre": {
+    "name": "projet7-stress-hydrique",
+    "version": "7",
+    "alias": "challenger",
+    "run_id": "a99fdc671dd74c3ab29fd5fc12bee688"
+  }
+}

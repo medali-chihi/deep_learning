@@ -1,0 +1,48 @@
+# Alertes (http://localhost:9090/alerts). Seuils techniques fixes ; seuils du modèle calibrés (voir README > T6).
+groups:
+  - name: service
+    rules:
+      - alert: ApiIndisponible
+        expr: up{job="api"} == 0
+        for: 1m
+        labels: {severity: critical}
+        annotations: {summary: "L'API ne répond plus aux collectes Prometheus"}
+      - alert: TauxErreurEleve
+        expr: |
+          sum(rate(api_requests_total{status=~"5.."}[5m])) / clamp_min(sum(rate(api_requests_total[5m])), 1e-9) > 0.05
+        for: 2m
+        labels: {severity: critical}
+        annotations: {summary: "Plus de 5 % de réponses 5xx sur 5 minutes"}
+      - alert: LatenceP95Elevee
+        expr: |
+          histogram_quantile(0.95, sum by (le) (rate(api_request_latency_seconds_bucket{endpoint="/predict"}[5m]))) > 0.25
+        for: 5m
+        labels: {severity: warning}
+        annotations: {summary: "Latence p95 de /predict > 250 ms (mesurée : ~25 ms en charge légère)"}
+      - alert: ModeleNonCharge
+        expr: absent(api_model_info == 1)
+        for: 2m
+        labels: {severity: critical}
+        annotations: {summary: "Aucun modèle chargé depuis le registre"}
+  - name: modele
+    rules:
+      - alert: DeriveImage
+        expr: projet7_drift_alert{type="image"} == 1
+        labels: {severity: warning}
+        annotations: {summary: "Dérive de la modalité image sur 2 périodes consécutives (embeddings ou luminosité)"}
+      - alert: DeriveMeteo
+        expr: projet7_drift_alert{type="meteo"} == 1
+        labels: {severity: info}
+        annotations: {summary: "Distribution météo hors de la variabilité d'une saison normale"}
+      - alert: DerivePredictions
+        expr: projet7_drift_alert{type="predictions"} == 1
+        labels: {severity: info}
+        annotations: {summary: "Distribution des probabilités prédites décalée (PSI)"}
+      - alert: ImagesManquantes
+        expr: projet7_drift_alert{type="manque_image"} == 1
+        labels: {severity: warning}
+        annotations: {summary: "Plus de 50 % d'images absentes ou rejetées : mode dégradé majoritaire"}
+      - alert: PerformanceDegradee
+        expr: projet7_drift_alert{type="performance"} == 1
+        labels: {severity: critical}
+        annotations: {summary: "Rappel du stress < 0,5 sur les étiquettes reçues : réentraîner / recalibrer"}

@@ -12,6 +12,8 @@ P = CFG["paths"]
 HAVE = (Path(P["splits_dir"]) / "test.csv").exists() and any(Path(P["models_dir"]).glob("*.pt"))
 pytestmark = pytest.mark.skipif(not HAVE, reason="données préparées ou modèles absents")
 PAGES = ["accueil", "lexique", "donnees", "architecture", "explorateur", "resultats", "experiences", "pipeline"]
+if (Path(CFG["t5"]["out_dir"]) / "eval" / "metrics.json").exists():
+    PAGES.append("t5")
 
 
 @pytest.fixture(scope="module")
